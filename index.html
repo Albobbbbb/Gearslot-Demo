@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRZ Multimedia — Prototype Sistem Pemesanan Interaktif (HCI Mini Project 2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #07194b;
+      --navy-900: #0b2265;
+      --navy-800: #113084;
+      --blue-700: #1b43a8;
+      --blue-600: #2563eb;
+      --blue-50: #eef3ff;
+      --red-600: #cf1f32;
+      --red-700: #ad1727;
+      --red-50: #fff1f2;
+      --green-700: #0f766e;
+      --green-600: #15803d;
+      --green-50: #e9f9f0;
+      --amber-700: #b45309;
+      --amber-50: #fef3c7;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f8;
+      --ink: #0f172a;
+      --muted: #526076;
+      --border: #dde3ee;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 8px rgba(11, 34, 101, 0.06);
+      --shadow-md: 0 10px 30px rgba(11, 34, 101, 0.12);
+      --font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font-family: inherit; }
+    a { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #3b82f6;
+      outline-offset: 2px;
+    }
+
+    /* Demo Utility Strip */
+    .demo-bar {
+      background: #0f172a;
+      color: #f1f5f9;
+      font-size: 12px;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+    }
+    .demo-bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .demo-pill {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .demo-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mode-switch {
+      display: inline-flex;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: #ffffff; color: #0f172a; }
+    .demo-reset-btn {
+      border: 1px solid #64748b;
+      background: transparent;
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .demo-reset-btn:hover { background: #334155; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      flex-direction: column;
+      line-height: 0.95;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      flex-shrink: 0;
+    }
+    .brand-main {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      font-style: italic;
+      color: var(--ink);
+    }
+    .brand-main .brand-r { color: var(--red-600); }
+    .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); margin-top: 2px; }
+    .brand.brand-light .brand-main { color: #ffffff; }
+    .brand.brand-light .brand-sub { color: #e2e8f0; }
+
+    .nav-search {
+      flex: 1 1 200px;
+      position: relative;
+      max-width: 340px;
+      margin-left: auto;
+    }
+    .nav-search input {
+      width: 100%;
+      padding: 9px 36px 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .nav-search .search-ico {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 14px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy-900);
+      white-space: nowrap;
+      position: relative;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-pill:hover { background: var(--blue-50); }
+    .btn-pill.active-nav { border-color: var(--navy-900); background: var(--blue-50); }
+    .btn-pill.btn-red { background: var(--red-600); border-color: var(--red-600); color: #ffffff; }
+    .btn-pill.btn-red:hover { background: var(--red-700); }
+    .btn-pill.btn-navy { background: var(--navy-900); border-color: var(--navy-900); color: #ffffff; }
+    .btn-pill.btn-navy:hover { background: var(--navy-800); }
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--navy-900);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .btn-navy .badge-count { background: var(--red-600); }
+
+    /* Container & Views */
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 18px 96px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Screen indicator chip (for report screenshots clarity) */
+    .screen-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy-800);
+      background: var(--blue-50);
+      border: 1px solid #c7d6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--red-600);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .hero-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-600); display: inline-block; }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4.2vw, 46px);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--navy-900);
+    }
+    .hero h1 .red-accent { color: var(--red-600); display: block; }
+    .hero p { margin: 0 0 18px; color: var(--muted); font-size: 15px; max-width: 480px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-visual {
+      background: linear-gradient(145deg, #f0f3f9 0%, #e4eaf6 100%);
+      border-radius: var(--radius-lg);
+      min-height: 250px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .hero-visual svg { width: 100%; max-width: 440px; height: auto; display: block; }
+    .hero-badge-float {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: #ffffff;
+      color: var(--navy-900);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+    }
+    .green-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-600); }
+    .wf-placeholder { display: none; }
+
+    /* Quick Availability Banner */
+    .quick-checker {
+      background: linear-gradient(100deg, var(--navy-950) 0%, var(--navy-900) 48%, var(--blue-700) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+    .qc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .qc-ico {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--red-600);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .qc-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .qc-sub { font-size: 12px; color: #cbd5e1; }
+    .qc-stock-pill {
+      background: rgba(15, 118, 110, 0.35);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #ccfbf1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .qc-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .qc-day-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qc-day-btn.active { background: #ffffff; color: var(--navy-900); }
+    .qc-date-input {
+      background: rgba(7, 25, 75, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color-scheme: dark;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(7, 25, 75, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+      color: #ffffff;
+    }
+    .stepper.light { background: var(--surface-alt); border-color: var(--border); color: var(--ink); }
+    .stepper button {
+      width: 28px; height: 28px; border-radius: 50%; border: 0;
+      background: transparent; color: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .stepper button.plus-red { background: var(--red-600); color: #ffffff; }
+    .stepper span { min-width: 50px; text-align: center; font-size: 13px; font-weight: 700; }
+
+    /* Guide hint banner */
+    .hint-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    /* Categories */
+    .cat-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .cat-header h2 { margin: 0; font-size: 22px; color: var(--navy-900); font-weight: 800; letter-spacing: -0.02em; }
+    .cat-header p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .cat-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 22px;
+    }
+    .cat-card {
+      flex: 0 0 auto;
+      min-width: 118px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .cat-card:hover { border-color: var(--blue-600); transform: translateY(-1px); }
+    .cat-card.active { border-color: var(--navy-900); background: var(--blue-50); }
+    .cat-arch {
+      width: 52px; height: 48px; margin: 0 auto 8px;
+      background: var(--surface-alt);
+      border-radius: 26px 26px 10px 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .cat-name { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .cat-cnt { font-size: 11px; color: var(--muted); }
+
+    /* Catalog Toolbar & Grid */
+    .catalog-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .chip-dark { background: var(--navy-900); color: #ffffff; padding: 5px 11px; border-radius: 999px; font-weight: 700; }
+    .grid-gear {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 16px;
+    }
+    .gear-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .gear-thumb {
+      background: #f2f4f8;
+      padding: 16px;
+      height: 150px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gear-thumb svg { width: 92px; height: 92px; }
+    .gear-badges {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .badge-ok { background: var(--green-50); color: var(--green-600); border: 1px solid #86efac; }
+    .badge-busy { background: var(--amber-50); color: var(--amber-700); border: 1px solid #fcd34d; }
+    .badge-red { background: var(--red-600); color: #ffffff; }
+    .badge-err { background: var(--red-50); color: var(--red-700); border: 1px solid #fca5a5; }
+    .badge-info { background: var(--blue-50); color: var(--navy-800); border: 1px solid #bfdbfe; }
+    .badge-cat { background: rgba(255,255,255,0.9); color: var(--muted); border: 1px solid var(--border); }
+
+    .gear-body { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+    .gear-title { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: var(--ink); }
+    .gear-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .gear-price { font-size: 17px; font-weight: 900; color: var(--navy-900); margin-top: auto; }
+    .gear-price small { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .gear-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+
+    /* Buttons general */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--navy-900); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-800); }
+    .btn-danger { background: var(--red-600); color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { background: var(--red-700); }
+    .btn-success { background: var(--green-600); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+    .btn-warning { background: #d97706; color: #ffffff; }
+    .btn-warning:hover:not(:disabled) { background: #b45309; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    /* Cards / Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 20px; color: var(--navy-900); }
+    .panel h3 { margin: 0 0 8px; font-size: 16px; color: var(--navy-900); }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    /* Detail Screen */
+    .detail-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 22px; align-items: start; }
+    .detail-visual {
+      background: #f2f4f8;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      min-height: 240px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 10px;
+    }
+    .detail-visual svg { width: 140px; height: 140px; }
+    .status-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 14px 0;
+      font-size: 13px;
+      border: 1px solid;
+    }
+    .status-box.ok { background: var(--green-50); border-color: #86efac; color: #14532d; }
+    .status-box.busy { background: var(--amber-50); border-color: #fcd34d; color: #78350f; }
+    .status-box.err { background: var(--red-50); border-color: #fca5a5; color: #7f1d1d; }
+    .alt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .alt-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Cart / Form Screen */
+    .checkout-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    .navy-schedule-card {
+      background: var(--navy-900);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      margin-bottom: 16px;
+    }
+    .nsc-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      margin-bottom: 10px;
+    }
+    .cart-item-ico {
+      width: 52px; height: 52px; border-radius: 10px;
+      background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .cart-item-ico svg { width: 34px; height: 34px; }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .cart-item-price { font-size: 12px; font-weight: 700; color: var(--navy-800); }
+
+    /* Form Controls with Accessible Permanent Labels */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .req { color: var(--red-600); }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+    .form-field input.invalid, .form-field select.invalid, .form-field textarea.invalid {
+      border-color: var(--red-600);
+      background: #fff7f7;
+    }
+    .field-err { font-size: 11.5px; font-weight: 700; color: var(--red-700); min-height: 15px; }
+    .radio-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .radio-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+    .radio-card.selected { border-color: var(--navy-900); background: var(--blue-50); color: var(--navy-900); }
+    .price-box { border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; }
+    .price-row.total { font-size: 17px; font-weight: 900; color: var(--navy-900); }
+    .price-row.dp-green { background: var(--green-50); color: var(--green-600); padding: 8px 10px; border-radius: 8px; font-weight: 700; }
+
+    /* Invoice Card */
+    .invoice-paper {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .inv-head {
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .inv-code { font-size: 19px; font-weight: 900; letter-spacing: 0.04em; }
+    .inv-body { padding: 22px 24px; }
+    .inv-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; font-size: 13px; }
+    .inv-meta-box { background: var(--surface-alt); border-radius: 12px; padding: 12px 14px; }
+    .inv-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+    .inv-table th { text-align: left; padding: 9px 10px; background: var(--surface-alt); color: var(--navy-900); border-bottom: 1.5px solid var(--border); }
+    .inv-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+
+    /* Status Stepper */
+    .stepper-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 18px 0;
+    }
+    .st-step {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .st-step.done { background: var(--green-50); border-color: #86efac; color: var(--green-600); }
+    .st-step.current { background: var(--blue-50); border-color: var(--blue-600); color: var(--navy-900); }
+    .st-step.stopped { background: var(--red-50); border-color: #fca5a5; color: var(--red-700); }
+
+    /* Vendor Panel & Spreadsheet Table */
+    .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table.sheet { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 820px; background: #ffffff; }
+    table.sheet th {
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 10px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    table.sheet td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.sheet tr:nth-child(even) td { background: #f8fafd; }
+
+    /* Sticky Bottom Bar (mirroring FRZ screenshot!) */
+    .sticky-cart-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      width: min(620px, calc(100% - 28px));
+      background: var(--navy-900);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(7, 25, 75, 0.35);
+      z-index: 50;
+    }
+    .sticky-cart-bar.hidden { display: none; }
+    .scb-left { display: flex; align-items: center; gap: 10px; }
+    .scb-ico {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      display: inline-flex; align-items: center; justify-content: center;
+      position: relative;
+      font-size: 16px;
+    }
+    .scb-ico b {
+      position: absolute; top: -5px; right: -5px;
+      background: var(--red-600); color: #fff; font-size: 10px;
+      min-width: 17px; height: 17px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-950) 100%);
+      color: #e2e8f0;
+      padding: 34px 18px 28px;
+      margin-top: 24px;
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.7fr 1.1fr;
+      gap: 24px;
+    }
+    .footer-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 13px;
+    }
+    .footer-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .footer-row:last-child { border-bottom: 0; }
+    .footer-bottom {
+      max-width: 1180px;
+      margin: 22px auto 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-size: 12px; color: #cbd5e1;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(7, 17, 42, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 520px; width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .wa-preview {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: #0f172a;
+      margin: 10px 0 14px;
+    }
+    .toast {
+      position: fixed;
+      top: 74px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ============================================================
+       AUTHENTIC LOW-FIDELITY WIREFRAME MODE
+       Toggle via top demo bar for MP2 Wireframe screenshots!
+       ============================================================ */
+    body.wireframe {
+      --navy-950: #222222;
+      --navy-900: #222222;
+      --navy-800: #333333;
+      --blue-700: #333333;
+      --blue-600: #222222;
+      --blue-50: #eeeeee;
+      --red-600: #333333;
+      --red-700: #111111;
+      --red-50: #f3f3f3;
+      --green-700: #222222;
+      --green-600: #222222;
+      --green-50: #f2f2f2;
+      --amber-700: #222222;
+      --amber-50: #f2f2f2;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f4f4f4;
+      --ink: #111111;
+      --muted: #444444;
+      --border: #222222;
+      --shadow-sm: none;
+      --shadow-md: none;
+      --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    body.wireframe * { box-shadow: none !important; }
+    body.wireframe .quick-checker,
+    body.wireframe .site-footer {
+      background: #f2f2f2 !important;
+      color: #111111 !important;
+      border: 2px solid #111111 !important;
+    }
+    body.wireframe .quick-checker *,
+    body.wireframe .site-footer * { color: #111111 !important; }
+    body.wireframe .qc-ico { background: #ffffff; border: 1.5px solid #111111; }
+    body.wireframe .qc-stock-pill,
+    body.wireframe .qc-day-btn,
+    body.wireframe .qc-date-input,
+    body.wireframe .stepper {
+      background: #ffffff !important;
+      color: #111111 !important;
+      border: 1.5px solid #111111 !important;
+      color-scheme: light;
+    }
+    body.wireframe .qc-day-btn.active { background: #d4d4d4 !important; }
+    body.wireframe .hero-visual svg,
+    body.wireframe .gear-thumb svg,
+    body.wireframe .detail-visual svg,
+    body.wireframe .cart-item-ico svg,
+    body.wireframe .hero-badge-float { display: none !important; }
+    body.wireframe .wf-placeholder {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      height: 100%;
+      min-height: 100px;
+      border: 1.5px dashed #333333;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f9f9f9,
+        #f9f9f9 8px,
+        #ededed 8px,
+        #ededed 16px
+      );
+      font-size: 11px;
+      font-weight: 700;
+      color: #222222;
+      padding: 8px;
+    }
+    body.wireframe .cart-item-ico .wf-placeholder { min-height: 50px; font-size: 9px; padding: 2px; }
+    body.wireframe .detail-visual .wf-placeholder { min-height: 200px; }
+    body.wireframe .brand-main .brand-r { color: #111111 !important; }
+    body.wireframe .hint-box { background: #f4f4f4; border: 1.5px dashed #111111; color: #111111; }
+    body.wireframe .sticky-cart-bar { background: #ffffff; color: #111111; border: 2px solid #111111; }
+    body.wireframe .btn-pill.btn-red,
+    body.wireframe .btn-pill.btn-navy,
+    body.wireframe .btn-primary,
+    body.wireframe .btn-danger,
+    body.wireframe .btn-success,
+    body.wireframe .btn-warning {
+      background: #e5e5e5;
+      color: #111111;
+      border: 1.5px solid #111111;
+    }
+    body.wireframe .badge { background: #ffffff !important; color: #111111 !important; border: 1px dashed #111111 !important; }
+    body.wireframe table.sheet th { background: #e5e5e5; color: #111111; border: 1px solid #111111; }
+    body.wireframe table.sheet td { border: 1px solid #444444; background: #ffffff !important; }
+    body.wireframe .inv-head { background: #e5e5e5; color: #111111; border-bottom: 2px solid #111111; }
+    body.wireframe .navy-schedule-card { background: #f2f2f2; color: #111111; border: 1.5px solid #111111; }
+    body.wireframe .radio-card.selected { background: #e5e5e5; border: 2px solid #111111; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .hero, .detail-grid, .checkout-grid, .footer-inner, .inv-meta-grid { grid-template-columns: 1fr; }
+      .stepper-track { grid-template-columns: 1fr; }
+      .nav-search { order: 3; max-width: none; flex-basis: 100%; margin-left: 0; }
+      .form-grid, .radio-cards { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .demo-bar, .navbar, .sticky-cart-bar, .site-footer, .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .invoice-paper { box-shadow: none; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Demo Utility Bar (helps dosen switch Wireframe Low-Fi / High-Fi & reset) -->
+  <div class="demo-bar no-print">
+    <div class="demo-bar-left">
+      <span class="demo-pill">HCI Mini Project 2 · Prototype FRZ Multimedia</span>
+      <span>Simulasi Frontend (tanpa backend) — data tersimpan di browser ini.</span>
+    </div>
+    <div class="demo-bar-right">
+      <div class="mode-switch" role="group" aria-label="Pilih mode tampilan">
+        <button class="mode-btn active" id="btnModeHiFi" onclick="setMode('hifi')">High-Fi (Mockup)</button>
+        <button class="mode-btn" id="btnModeWf" onclick="setMode('wireframe')">Wireframe (Low-Fi)</button>
+      </div>
+      <button class="demo-reset-btn" onclick="resetDemoData()">↺ Reset Data Demo</button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <button class="brand" onclick="navigate('catalog')" aria-label="Kembali ke Beranda FRZ Multimedia">
+        <span class="brand-main">F<span class="brand-r">R</span>Z</span>
+        <span class="brand-sub">multimedia</span>
+      </button>
+
+      <div class="nav-search">
+        <label for="globalSearch" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Cari alat produksi</label>
+        <input type="text" id="globalSearch" placeholder="Cari kamera, mic, lighting..." oninput="onSearchInput(this.value)" />
+        <span class="search-ico" aria-hidden="true">⌕</span>
+      </div>
+
+      <nav class="nav-actions" aria-label="Navigasi utama">
+        <button class="btn-pill" id="navCatalog" onclick="navigate('catalog')">Katalog</button>
+        <button class="btn-pill" id="navStatus" onclick="navigate('status')">Cek Booking</button>
+        <button class="btn-pill btn-red" id="navCart" onclick="navigate('cart')">
+          List Sewa <span class="badge-count" id="navCartBadge">0</span>
+        </button>
+        <button class="btn-pill btn-navy" id="navVendor" onclick="navigate('vendor')">
+          Panel Vendor <span class="badge-count" id="navPendingBadge">1</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== SCREEN 1: BERANDA & KATALOG ==================== -->
+    <section class="view-section active" id="view-catalog" aria-labelledby="hero-heading">
+      <div class="screen-tag">Layar 1 · Beranda &amp; Katalog Alat (UF1)</div>
+
+      <div class="hero">
+        <div>
+          <div class="hero-eyebrow"><span class="hero-dot"></span> Rental Kamera, Lighting &amp; Audio · Yogyakarta</div>
+          <h1 id="hero-heading">
+            SEWA ALAT-ALAT MULTIMEDIA
+            <span class="red-accent">SIAP 24 JAM</span>
+          </h1>
+          <p>
+            Cek tanggal tersedia secara langsung, isi data penyewa &amp; pilih jaminan (KTP / KTM / SIM), lihat invoice terstruktur, lalu kirim ke WhatsApp untuk proses ACC vendor di web.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn-pill btn-navy" onclick="document.getElementById('katalogGrid').scrollIntoView({behavior:'smooth'})">Jelajahi Katalog →</button>
+            <button class="btn-pill" onclick="navigate('status')">Cek Status Booking</button>
+          </div>
+        </div>
+        <div class="hero-visual" aria-label="Ilustrasi peralatan multimedia FRZ">
+          <div class="wf-placeholder">[Placeholder Visual Hero:<br>Ilustrasi Kamera, Lighting &amp; Audio FRZ]</div>
+          <svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="420" height="260" rx="20" fill="#EDF1FA"/>
+            <path d="M235 20 C275 0, 325 25, 325 90 L325 260 L225 260 Z" fill="#1D4ED8" opacity="0.92"/>
+            <path d="M105 90 C105 45, 190 45, 190 90 L190 250 L105 250 Z" fill="#0B2265"/>
+            <rect x="165" y="138" width="110" height="122" rx="8" fill="#CF1F32"/>
+            <rect x="165" y="138" width="110" height="14" rx="4" fill="#E33647"/>
+            <rect x="275" y="176" width="125" height="84" rx="8" fill="#113084"/>
+            <circle cx="365" cy="96" r="34" fill="#CF1F32"/>
+            <!-- Camera on red pedestal -->
+            <rect x="190" y="96" width="60" height="42" rx="8" fill="#1E293B"/>
+            <rect x="204" y="88" width="22" height="10" rx="3" fill="#334155"/>
+            <circle cx="220" cy="117" r="14" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>
+            <circle cx="220" cy="117" r="6" fill="#38BDF8" opacity="0.65"/>
+            <!-- Light stand -->
+            <line x1="128" y1="90" x2="128" y2="242" stroke="#1E293B" stroke-width="5"/>
+            <line x1="128" y1="226" x2="108" y2="246" stroke="#1E293B" stroke-width="4"/>
+            <line x1="128" y1="226" x2="148" y2="246" stroke="#1E293B" stroke-width="4"/>
+            <rect x="108" y="64" width="40" height="28" rx="6" fill="#334155"/>
+            <polygon points="148,66 174,56 174,100 148,90" fill="#475569"/>
+            <!-- Mixer -->
+            <rect x="296" y="148" width="76" height="28" rx="5" fill="#1E293B"/>
+            <circle cx="310" cy="160" r="3" fill="#E2E8F0"/>
+            <circle cx="322" cy="160" r="3" fill="#E2E8F0"/>
+            <circle cx="334" cy="160" r="3" fill="#CF1F32"/>
+            <rect x="346" y="156" width="18" height="8" rx="2" fill="#38BDF8"/>
+            <!-- Geometric badge -->
+            <rect x="315" y="42" width="44" height="58" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+            <polygon points="325,52 349,52 337,71" fill="#0B2265"/>
+            <polygon points="325,90 349,90 337,71" fill="#CF1F32"/>
+          </svg>
+          <div class="hero-badge-float"><span class="green-dot"></span> Pricelist Desember 2026 · 24 Jam Setiap Hari</div>
+        </div>
+      </div>
+
+      <!-- Quick Availability Checker -->
+      <div class="quick-checker" aria-label="Cek stok cepat sebelum sewa">
+        <div class="qc-head">
+          <div class="qc-ico" aria-hidden="true">📅</div>
+          <div>
+            <div class="qc-title">
+              Cek Stok Cepat Sebelum Sewa
+              <span class="qc-stock-pill" id="qcStockBadge">12 / 12 contoh unit siap sewa</span>
+            </div>
+            <div class="qc-sub" id="qcScheduleText">Jadwal aktif: 19 Des 2026 (24 jam)</div>
+          </div>
+        </div>
+        <div class="qc-controls">
+          <button class="qc-day-btn active" id="btnDayToday" onclick="setQuickDay('2026-12-19')">Hari Ini</button>
+          <button class="qc-day-btn" id="btnDayTomorrow" onclick="setQuickDay('2026-12-20')">Besok</button>
+          <button class="qc-day-btn" id="btnDayNextSat" onclick="setQuickDay('2026-12-26')">Akhir Pekan Depan</button>
+          <input type="date" class="qc-date-input" id="qcDateInput" value="2026-12-19" aria-label="Pilih tanggal mulai sewa" onchange="setStartDate(this.value)" />
+          <div class="stepper" aria-label="Atur durasi penyewaan">
+            <button onclick="changeDuration(-1)" aria-label="Kurangi hari sewa">−</button>
+            <span id="qcDurLabel">1 Hari</span>
+            <button class="plus-red" onclick="changeDuration(1)" aria-label="Tambah hari sewa">+</button>
+          </div>
+          <button class="btn-pill btn-red" onclick="document.getElementById('katalogGrid').scrollIntoView({behavior:'smooth'})">Lihat Unit Tersedia →</button>
+        </div>
+      </div>
+
+      <div class="hint-box no-print">
+        <span>💡</span>
+        <div>
+          <strong>Skenario Uji Cepat Dosen:</strong> Klik tombol <strong>Besok (20 Des 2026)</strong> untuk melihat 2 kondisi penting: <strong>DJI RS 3 Gimbal</strong> berstatus <em>Sedang Dipakai</em> beserta <strong>rekomendasi alat serupa</strong>, dan <strong>Wireless Intercom 4-Ch</strong> berstatus <em>Sedang Dipakai tanpa alternatif (permohonan maaf)</em>. Harga <em>DJI Osmo Pocket 4 Standar</em> &amp; <em>DJI Mic Mini 2</em> mengikuti katalog FRZ; item berlabel <em>(Contoh)</em> adalah data simulasi prototype.
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="cat-header">
+        <div>
+          <h2>Sewa per Kategori</h2>
+          <p>6 kategori utama dalam simulasi katalog (disederhanakan dari 10 kategori penuh FRZ Multimedia).</p>
+        </div>
+      </div>
+      <div class="cat-strip" id="categoryStrip" role="tablist" aria-label="Filter kategori alat"></div>
+
+      <!-- Catalog Grid -->
+      <div class="catalog-meta">
+        <div class="filter-chips">
+          <span class="chip-dark" id="activeFilterDate">19 Des (1h)</span>
+          <span id="activeFilterCat">Semua Kategori</span>
+          <span>·</span>
+          <span id="activeFilterCount">12 alat contoh</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="clearFilters()">Reset Filter</button>
+      </div>
+      <div class="grid-gear" id="katalogGrid"></div>
+    </section>
+
+    <!-- ==================== SCREEN 2: DETAIL ALAT & CEK TANGGAL ==================== -->
+    <section class="view-section" id="view-detail" aria-label="Detail Alat dan Cek Ketersediaan">
+      <div class="screen-tag">Layar 2 · Detail Alat &amp; Cek Tanggal (UF1)</div>
+      <button class="btn btn-outline btn-sm" style="margin-bottom:14px;" onclick="navigate('catalog')">← Kembali ke Katalog</button>
+      <div class="panel" id="detailContent"></div>
+    </section>
+
+    <!-- ==================== SCREEN 3: LIST SEWA & FORM DATA DIRI ==================== -->
+    <section class="view-section" id="view-cart" aria-label="List Sewa dan Formulir Pemesanan">
+      <div class="screen-tag">Layar 3 · List Sewa, Jadwal &amp; Form Data Diri (UF1)</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;color:var(--navy-900);">List Sewa &amp; Jadwal</h2>
+          <div class="small muted">Lengkapi data wajib penyewa (asal kota, kampus, domisili, dan jenis jaminan fisik) sebelum membuat invoice.</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="clearCart()">Kosongkan List</button>
+      </div>
+      <div class="checkout-grid" id="cartContent"></div>
+    </section>
+
+    <!-- ==================== SCREEN 4: TOTAL, INVOICE & KODE BOOKING ==================== -->
+    <section class="view-section" id="view-invoice" aria-label="Ringkasan Total dan Invoice">
+      <div class="screen-tag">Layar 4 · Total Biaya, Invoice &amp; Kirim WA (UF1)</div>
+      <div id="invoiceContent"></div>
+    </section>
+
+    <!-- ==================== SCREEN 5: CEK BOOKING / STATUS PESANAN ==================== -->
+    <section class="view-section" id="view-status" aria-label="Cek Status Booking">
+      <div class="screen-tag">Layar 5 · Status Pesanan Penyewa (UF1)</div>
+      <div class="panel">
+        <h2>Cek Booking / Status Pesanan</h2>
+        <p class="muted small" style="margin-top:0;">Masukkan kode booking atau klik salah satu kode terbaru di bawah untuk memantau hasil verifikasi ACC dari vendor.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 10px;">
+          <label for="statusCodeInput" style="position:absolute;width:1px;height:1px;overflow:hidden;">Kode Booking</label>
+          <input type="text" id="statusCodeInput" placeholder="Contoh: FRZ-2612-101" style="flex:1 1 220px;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;" />
+          <button class="btn btn-primary" onclick="lookupStatus()">Cek Status</button>
+        </div>
+        <div id="quickCodesRow" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;"></div>
+      </div>
+      <div id="statusResult"></div>
+    </section>
+
+    <!-- ==================== SCREEN 6, 7, 8: PANEL VENDOR & SPREADSHEET ==================== -->
+    <section class="view-section" id="view-vendor" aria-label="Panel Vendor dan Pendataan Spreadsheet">
+      <div class="screen-tag" id="vendorScreenTag">Layar 6 · Panel Vendor — Antrean Pesanan (UF2)</div>
+      <div id="vendorContent"></div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Bar (inspired directly by FRZ Multimedia screenshot!) -->
+  <div class="sticky-cart-bar hidden no-print" id="stickyCartBar">
+    <div class="scb-left">
+      <div class="scb-ico" aria-hidden="true">🛍️<b id="scbCount">1</b></div>
+      <div>
+        <div class="small" style="opacity:0.85;" id="scbDate">19 Des · 1 hari</div>
+        <div style="font-size:15px;font-weight:900;" id="scbTotal">Rp 200.000</div>
+      </div>
+    </div>
+    <button class="btn-pill btn-red" onclick="navigate('cart')">Lanjut Booking →</button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="brand brand-light" style="margin-bottom:10px;">
+          <span class="brand-main">F<span class="brand-r">R</span>Z</span>
+          <span class="brand-sub">multimedia</span>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:18px;color:#fff;">Siap penuhi kebutuhan sewa alat Anda di Yogyakarta.</h3>
+        <p class="small" style="margin:0;color:#cbd5e1;">
+          Pengambilan &amp; pengembalian 24 Jam (janjian via WhatsApp). Prototype ini dirancang untuk mata kuliah Interaksi Manusia dan Komputer (Mini Project 2).
+        </p>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;margin-bottom:8px;">NAVIGASI</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+          <button onclick="navigate('catalog')" style="background:none;border:0;color:#e2e8f0;text-align:left;padding:0;cursor:pointer;">Katalog Alat</button>
+          <button onclick="navigate('cart')" style="background:none;border:0;color:#e2e8f0;text-align:left;padding:0;cursor:pointer;">List Sewa &amp; Jadwal</button>
+          <button onclick="navigate('status')" style="background:none;border:0;color:#e2e8f0;text-align:left;padding:0;cursor:pointer;">Cek Status Booking</button>
+          <button onclick="navigate('vendor')" style="background:none;border:0;color:#e2e8f0;text-align:left;padding:0;cursor:pointer;">Panel Vendor (Simulasi)</button>
+        </div>
+      </div>
+      <div class="footer-card">
+        <div class="footer-row"><span>WhatsApp Bisnis</span><strong>+62 821-3497-7970</strong></div>
+        <div class="footer-row"><span>Email Resmi</span><strong>frzmultimedia@gmail.com</strong></div>
+        <div class="footer-row"><span>Instagram</span><strong>@fr_ztio</strong></div>
+        <div class="footer-row"><span>Jam Operasional</span><strong>24 Jam Setiap Hari</strong></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 FRZ Multimedia · Yogyakarta · Redesign Prototype HCI Mini Project 2</span>
+      <span>Jaminan KTP, KTM, atau SIM asli · Tanpa DP (0%) · Tanpa Unggah Foto di Web</span>
+    </div>
+  </footer>
+
+  <!-- Modal (WA Simulation / Feedback) -->
+  <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+        <h3 id="modalTitle" style="margin:0;color:var(--navy-900);">Konfirmasi</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()" aria-label="Tutup dialog">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ================================================================
+    // DATA MODEL & INITIAL SEED (FRZ Multimedia)
+    // ================================================================
+    const STORAGE_KEY = 'frz_hci_mp2_state_v1';
+
+    const CATEGORIES = [
+      { id: 'Semua', name: 'Semua', icon: '⊞' },
+      { id: 'Camera', name: 'Camera', icon: '📷' },
+      { id: 'Lighting', name: 'Lighting', icon: '💡' },
+      { id: 'Audio', name: 'Audio', icon: '🎙️' },
+      { id: 'Alat Pendukung', name: 'Alat Pendukung', icon: '🗜️' },
+      { id: 'Visual', name: 'Visual', icon: '🎛️' },
+      { id: 'Jaringan', name: 'Jaringan', icon: '📡' },
+    ];
+
+    // Note: osmo-pocket-4 (Rp 200.000) & dji-mic-mini-2 (Rp 120.000) match FRZ screenshot directly.
+    // Other items marked (Contoh) are realistic simulated entries for testing alternatives & availability.
+    const CATALOG = [
+      {
+        id: 'osmo-pocket-4',
+        name: 'DJI Osmo Pocket 4 Standar',
+        cat: 'Camera',
+        group: 'compact-cam',
+        price: 200000,
+        stock: 1,
+        badge: 'NEW',
+        specs: 'Kamera gimbal saku 4K, stabilisasi 3-axis, cocok untuk vlog & dokumenter cepat.',
+        includes: 'Unit kamera, casing pelindung, kabel USB-C, microSD 64GB.',
+        example: false
+      },
+      {
+        id: 'sony-fx30',
+        name: 'Sony FX30 Cinema Kit (Contoh)',
+        cat: 'Camera',
+        group: 'compact-cam',
+        price: 350000,
+        stock: 1,
+        badge: '',
+        specs: 'Kamera cinema APS-C 4K 120fps dengan lensa kit standar untuk produksi video.',
+        includes: 'Body FX30, lensa 18-50mm, 2 baterai, charger, tas kamera.',
+        example: true
+      },
+      {
+        id: 'dji-rs3',
+        name: 'DJI RS 3 Gimbal',
+        cat: 'Camera',
+        group: 'gimbal',
+        price: 180000,
+        stock: 1,
+        badge: '',
+        specs: 'Stabilizer kamera mirrorless dengan payload hingga 3 kg dan layar sentuh OLED.',
+        includes: 'Gimbal RS 3, mini tripod grip, quick-release plate, kabel kontrol.',
+        example: true
+      },
+      {
+        id: 'zhiyun-weebill',
+        name: 'Zhiyun Weebill 3S (Contoh)',
+        cat: 'Camera',
+        group: 'gimbal',
+        price: 160000,
+        stock: 1,
+        badge: '',
+        specs: 'Gimbal ringkas untuk mirrorless dengan lampu fill terintegrasi.',
+        includes: 'Unit gimbal, sling grip, tripod kecil, quick-release plate.',
+        example: true
+      },
+      {
+        id: 'dji-mic-mini-2',
+        name: 'DJI Mic Mini 2',
+        cat: 'Audio',
+        group: 'wireless-mic',
+        price: 120000,
+        stock: 1,
+        badge: '',
+        specs: 'Wireless clip-on mic dual transmitter ringkas untuk wawancara & konten outdoor.',
+        includes: '2 TX, 1 RX, charging case, windscreen, kabel TRS & Type-C.',
+        example: false
+      },
+      {
+        id: 'rode-wireless-go',
+        name: 'Rode Wireless GO II (Contoh)',
+        cat: 'Audio',
+        group: 'wireless-mic',
+        price: 135000,
+        stock: 1,
+        badge: '',
+        specs: 'Dual-channel wireless microphone dengan internal backup recording.',
+        includes: '2 TX, 1 RX, 2 furry windshields, kabel SC5, pouch.',
+        example: true
+      },
+      {
+        id: 'wireless-intercom',
+        name: 'Wireless Intercom 4-Ch (Contoh)',
+        cat: 'Audio',
+        group: 'intercom',
+        price: 250000,
+        stock: 1,
+        badge: '',
+        specs: 'Komunikasi kru produksi full-duplex 4 headset (tidak ada unit serupa lain).',
+        includes: '4 headset intercom, 8 baterai, charging dock, hardcase.',
+        example: true
+      },
+      {
+        id: 'tl24w-tube',
+        name: 'TL24W Tube Light',
+        cat: 'Lighting',
+        group: 'led-light',
+        price: 75000,
+        stock: 2,
+        badge: 'NEW',
+        specs: 'Lampu LED tube RGBWW portabel untuk aksen latar & fill light kreatif.',
+        includes: '1 set lampu tube, mini stand, adaptor charger, tas.',
+        example: true
+      },
+      {
+        id: 'godox-sl60',
+        name: 'Godox SL60W LED Set (Contoh)',
+        cat: 'Lighting',
+        group: 'led-light',
+        price: 110000,
+        stock: 1,
+        badge: '',
+        specs: 'Lampu studio 60W daylight dengan Bowens mount & softbox.',
+        includes: 'Head SL60W, softbox 60x90, light stand 2m, kabel power.',
+        example: true
+      },
+      {
+        id: 'tripod-video',
+        name: 'Tripod Video Fluid Head (Contoh)',
+        cat: 'Alat Pendukung',
+        group: 'support',
+        price: 60000,
+        stock: 2,
+        badge: '',
+        specs: 'Tripod kokoh tinggi maks 175 cm dengan kepala fluid halus untuk panning.',
+        includes: 'Tripod, plate tambahan, tas pembawa.',
+        example: true
+      },
+      {
+        id: 'atem-mini',
+        name: 'HDMI Video Switcher 4-In (Contoh)',
+        cat: 'Visual',
+        group: 'switcher',
+        price: 220000,
+        stock: 1,
+        badge: '',
+        specs: 'Switcher 4 input HDMI dengan webcam out USB-C untuk livestreaming event.',
+        includes: 'Unit switcher, adaptor daya, panduan ringkas.',
+        example: true
+      },
+      {
+        id: 'router-bonding',
+        name: 'Portable 4G/LAN Router (Contoh)',
+        cat: 'Jaringan',
+        group: 'network',
+        price: 150000,
+        stock: 1,
+        badge: '',
+        specs: 'Router cadangan untuk kebutuhan siaran langsung stabil di luar ruangan.',
+        includes: 'Unit router, antena eksternal, adaptor.',
+        example: true
+      }
+    ];
+
+    function defaultState() {
+      return {
+        mode: 'hifi',
+        view: 'catalog',
+        vendorTab: 'queue',       // 'queue' | 'sheet'
+        vendorFilter: 'Semua',
+        vendorLoggedIn: false,
+        selectedOrderCode: null,
+        selectedDetailId: 'dji-rs3',
+        startDate: '2026-12-19',
+        duration: 1,
+        category: 'Semua',
+        search: '',
+        cart: [],                 // [{ id, qty }]
+        promoApplied: false,
+        promoCode: '',
+        draftInvoice: null,
+        editingCode: null,
+        form: {
+          name: '',
+          phone: '',
+          city: '',
+          campus: '',
+          address: '',
+          pickupTime: '09:00',
+          guarantee: 'KTP Asli',
+          notes: ''
+        },
+        bookings: [
+          {
+            code: 'FRZ-2612-101',
+            createdAt: '2026-12-19 18:10',
+            startDate: '2026-12-20',
+            duration: 1,
+            pickupTime: '08:00',
+            items: [{ id: 'dji-rs3', name: 'DJI RS 3 Gimbal', qty: 1, price: 180000 }],
+            subtotalPerDay: 180000,
+            discount: 0,
+            total: 180000,
+            renter: {
+              name: 'Nadia Putri (Contoh)',
+              phone: '081234567001',
+              city: 'Sleman',
+              campus: 'STMM MMTC Yogyakarta',
+              address: 'Jl. Magelang KM 6, Mlati',
+              guarantee: 'KTM Asli',
+              notes: 'Shoot profil UMKM pagi.'
+            },
+            status: 'Terjadwal',     // Menunggu Verifikasi | Perlu Revisi | Ditolak | Terjadwal | Diambil | Selesai
+            vendorNote: 'Jadwal aman, siap diambil pukul 08:00 WIB.',
+            guaranteeReceived: false,
+            conditionNote: '',
+            syncedAt: '2026-12-19 18:22'
+          },
+          {
+            code: 'FRZ-2612-102',
+            createdAt: '2026-12-19 19:05',
+            startDate: '2026-12-20',
+            duration: 2,
+            pickupTime: '10:00',
+            items: [{ id: 'wireless-intercom', name: 'Wireless Intercom 4-Ch (Contoh)', qty: 1, price: 250000 }],
+            subtotalPerDay: 250000,
+            discount: 0,
+            total: 500000,
+            renter: {
+              name: 'Bima Saputra (Contoh)',
+              phone: '081234567002',
+              city: 'Yogyakarta',
+              campus: 'UGM',
+              address: 'Pogung Kidul No. 14',
+              guarantee: 'KTP Asli',
+              notes: 'Event kampus dua hari.'
+            },
+            status: 'Diambil',
+            vendorNote: 'Jaminan KTP fisik sudah diterima.',
+            guaranteeReceived: true,
+            conditionNote: '',
+            syncedAt: '2026-12-19 19:15'
+          },
+          {
+            code: 'FRZ-2612-103',
+            createdAt: '2026-12-19 20:30',
+            startDate: '2026-12-22',
+            duration: 1,
+            pickupTime: '09:00',
+            items: [
+              { id: 'osmo-pocket-4', name: 'DJI Osmo Pocket 4 Standar', qty: 1, price: 200000 },
+              { id: 'dji-mic-mini-2', name: 'DJI Mic Mini 2', qty: 1, price: 120000 }
+            ],
+            subtotalPerDay: 320000,
+            discount: 0,
+            total: 320000,
+            renter: {
+              name: 'Raka Pratama (Contoh)',
+              phone: '081234567003',
+              city: 'Bantul',
+              campus: 'UNY',
+              address: 'Sewon, Bantul',
+              guarantee: 'SIM Asli',
+              notes: 'Konten liputan sore.'
+            },
+            status: 'Menunggu Verifikasi',
+            vendorNote: '',
+            guaranteeReceived: false,
+            conditionNote: '',
+            syncedAt: ''
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let formErrors = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state = defaultState();
+      formErrors = {};
+      saveState();
+      applyMode();
+      renderAll();
+      showToast('Data demo berhasil direset ke kondisi awal.');
+    }
+
+    // ================================================================
+    // UTILITIES
+    // ================================================================
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[m]);
+    }
+
+    function rp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function parseDateUTC(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function formatDateShort(iso) {
+      const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const [y, m, d] = iso.split('-').map(Number);
+      return `${d} ${months[m - 1]}`;
+    }
+
+    function formatDateLong(iso) {
+      const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const [y, m, d] = iso.split('-').map(Number);
+      return `${d} ${months[m - 1]} ${y}`;
+    }
+
+    function addDays(iso, days) {
+      const dt = new Date(parseDateUTC(iso) + days * 86400000);
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function datesOverlap(s1, d1, s2, d2) {
+      const a1 = parseDateUTC(s1), b1 = a1 + d1 * 86400000;
+      const a2 = parseDateUTC(s2), b2 = a2 + d2 * 86400000;
+      return a1 < b2 && a2 < b1;
+    }
+
+    function getItem(id) {
+      return CATALOG.find(x => x.id === id);
+    }
+
+    function getAvailableQty(itemId, startDate, duration, ignoreCode = null) {
+      const item = getItem(itemId);
+      if (!item) return 0;
+      let used = 0;
+      state.bookings.forEach(b => {
+        if (ignoreCode && b.code === ignoreCode) return;
+        if (b.status === 'Terjadwal' || b.status === 'Diambil') {
+          if (datesOverlap(startDate, duration, b.startDate, b.duration)) {
+            const match = b.items.find(it => it.id === itemId);
+            if (match) used += match.qty;
+          }
+        }
+      });
+      return Math.max(0, item.stock - used);
+    }
+
+    function getSimilarAvailable(item, startDate, duration) {
+      return CATALOG.filter(other =>
+        other.id !== item.id &&
+        other.group === item.group &&
+        getAvailableQty(other.id, startDate, duration) > 0
+      );
+    }
+
+    function findConflictsForBooking(booking) {
+      const conflicts = [];
+      booking.items.forEach(it => {
+        state.bookings.forEach(other => {
+          if (other.code === booking.code) return;
+          if (other.status === 'Terjadwal' || other.status === 'Diambil') {
+            if (datesOverlap(booking.startDate, booking.duration, other.startDate, other.duration)) {
+              const otherIt = other.items.find(x => x.id === it.id);
+              if (otherIt) {
+                const maxStock = getItem(it.id)?.stock || 1;
+                if (it.qty + otherIt.qty > maxStock) {
+                  conflicts.push(`${it.name} bentrok dengan ${other.code} (${formatDateShort(other.startDate)}, ${other.duration}h)`);
+                }
+              }
+            }
+          }
+        });
+      });
+      return conflicts;
+    }
+
+    function gearIconSVG(cat) {
+      if (cat === 'Camera') {
+        return `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="28" width="68" height="46" rx="10" fill="#1E293B"/><rect x="28" y="20" width="24" height="10" rx="4" fill="#334155"/><circle cx="48" cy="51" r="16" fill="#0F172A" stroke="#94A3B8" stroke-width="4"/><circle cx="48" cy="51" r="7" fill="#38BDF8" opacity="0.8"/><circle cx="70" cy="38" r="3" fill="#CF1F32"/></svg>`;
+      }
+      if (cat === 'Lighting') {
+        return `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="38" y="14" width="20" height="58" rx="10" fill="#0B2265"/><rect x="43" y="20" width="10" height="46" rx="5" fill="#FDE047"/><rect x="42" y="72" width="12" height="12" rx="3" fill="#334155"/><circle cx="48" cy="14" r="3" fill="#CF1F32"/></svg>`;
+      }
+      if (cat === 'Audio') {
+        return `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="26" width="24" height="44" rx="8" fill="#1E293B"/><rect x="52" y="26" width="24" height="44" rx="8" fill="#334155"/><rect x="26" y="34" width="12" height="8" rx="2" fill="#38BDF8"/><rect x="58" y="34" width="12" height="8" rx="2" fill="#CF1F32"/><circle cx="32" cy="56" r="4" fill="#94A3B8"/><circle cx="64" cy="56" r="4" fill="#94A3B8"/></svg>`;
+      }
+      if (cat === 'Alat Pendukung') {
+        return `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="32" y="16" width="32" height="12" rx="4" fill="#0B2265"/><rect x="44" y="28" width="8" height="22" fill="#334155"/><line x1="48" y1="50" x2="22" y2="82" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/><line x1="48" y1="50" x2="74" y2="82" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/><line x1="48" y1="50" x2="48" y2="84" stroke="#475569" stroke-width="5" stroke-linecap="round"/></svg>`;
+      }
+      if (cat === 'Visual') {
+        return `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="28" width="72" height="42" rx="8" fill="#0F172A"/><rect x="22" y="38" width="12" height="10" rx="2" fill="#22C55E"/><rect x="38" y="38" width="12" height="10" rx="2" fill="#CF1F32"/><rect x="54" y="38" width="12" height="10" rx="2" fill="#3B82F6"/><rect x="22" y="54" width="52" height="6" rx="3" fill="#475569"/></svg>`;
+      }
+      return `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="50" width="60" height="24" rx="6" fill="#1E293B"/><line x1="30" y1="50" x2="30" y2="24" stroke="#0B2265" stroke-width="5" stroke-linecap="round"/><line x1="66" y1="50" x2="66" y2="24" stroke="#0B2265" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="62" r="3" fill="#22C55E"/><circle cx="44" cy="62" r="3" fill="#38BDF8"/></svg>`;
+    }
+
+    function statusBadgeHTML(status) {
+      const map = {
+        'Menunggu Verifikasi': ['badge-busy', '⏳ Menunggu Verifikasi'],
+        'Perlu Revisi': ['badge-busy', '✏️ Perlu Revisi'],
+        'Ditolak': ['badge-err', '✕ Ditolak / Penuh'],
+        'Terjadwal': ['badge-ok', '✓ Disetujui (ACC) · Terjadwal'],
+        'Diambil': ['badge-info', '📦 Diambil'],
+        'Selesai': ['badge-ok', '✓ Selesai'],
+      };
+      const [cls, label] = map[status] || ['badge-info', status];
+      return `<span class="badge ${cls}">${esc(label)}</span>`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('appModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('appModal').classList.remove('open');
+    }
+
+    // ================================================================
+    // NAVIGATION & MODE
+    // ================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      saveState();
+      applyMode();
+      showToast(mode === 'wireframe'
+        ? 'Mode Wireframe Low-Fi aktif (siap di-screenshot untuk Poin 4).'
+        : 'Mode High-Fi (Mockup) aktif.');
+    }
+
+    function applyMode() {
+      document.body.classList.toggle('wireframe', state.mode === 'wireframe');
+      document.getElementById('btnModeHiFi').classList.toggle('active', state.mode === 'hifi');
+      document.getElementById('btnModeWf').classList.toggle('active', state.mode === 'wireframe');
+    }
+
+    function navigate(viewName) {
+      state.view = viewName;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDetail(itemId) {
+      state.selectedDetailId = itemId;
+      navigate('detail');
+    }
+
+    function setQuickDay(iso) {
+      state.startDate = iso;
+      saveState();
+      renderAll();
+    }
+
+    function setStartDate(iso) {
+      if (!iso) return;
+      state.startDate = iso;
+      saveState();
+      renderAll();
+    }
+
+    function changeDuration(delta) {
+      state.duration = Math.max(1, Math.min(14, state.duration + delta));
+      saveState();
+      renderAll();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      saveState();
+      renderCatalog();
+    }
+
+    function onSearchInput(val) {
+      state.search = val;
+      if (state.view !== 'catalog') {
+        state.view = 'catalog';
+      }
+      renderAll();
+    }
+
+    function clearFilters() {
+      state.category = 'Semua';
+      state.search = '';
+      document.getElementById('globalSearch').value = '';
+      saveState();
+      renderCatalog();
+    }
+
+    // ================================================================
+    // CART ACTIONS
+    // ================================================================
+    function addToCart(itemId) {
+      const avail = getAvailableQty(itemId, state.startDate, state.duration, state.editingCode);
+      const existing = state.cart.find(c => c.id === itemId);
+      const nextQty = (existing ? existing.qty : 0) + 1;
+      if (nextQty > avail) {
+        showToast('Stok unit ini tidak mencukupi pada tanggal yang dipilih.');
+        return;
+      }
+      if (existing) existing.qty = nextQty;
+      else state.cart.push({ id: itemId, qty: 1 });
+      saveState();
+      renderChrome();
+      if (state.view === 'detail') renderDetail();
+      if (state.view === 'cart') renderCart();
+      if (state.view === 'catalog') renderCatalog();
+      showToast(`${getItem(itemId).name} ditambahkan ke List Sewa.`);
+    }
+
+    function updateCartQty(itemId, delta) {
+      const existing = state.cart.find(c => c.id === itemId);
+      if (!existing) return;
+      const avail = getAvailableQty(itemId, state.startDate, state.duration, state.editingCode);
+      const next = existing.qty + delta;
+      if (next <= 0) {
+        state.cart = state.cart.filter(c => c.id !== itemId);
+      } else if (next > avail) {
+        showToast('Maksimal stok tersedia tercapai.');
+        return;
+      } else {
+        existing.qty = next;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function removeFromCart(itemId) {
+      state.cart = state.cart.filter(c => c.id !== itemId);
+      saveState();
+      renderAll();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      state.editingCode = null;
+      state.promoApplied = false;
+      state.promoCode = '';
+      saveState();
+      renderAll();
+      showToast('List sewa dikosongkan.');
+    }
+
+    function getCartTotals() {
+      const subtotalPerDay = state.cart.reduce((sum, c) => sum + (getItem(c.id)?.price || 0) * c.qty, 0);
+      const gross = subtotalPerDay * state.duration;
+      const discount = state.promoApplied ? Math.round(gross * 0.1) : 0;
+      return { subtotalPerDay, gross, discount, total: gross - discount };
+    }
+
+    function applyPromo() {
+      const code = (document.getElementById('promoInput')?.value || '').trim().toUpperCase();
+      if (!code) { showToast('Masukkan kode promo terlebih dahulu.'); return; }
+      if (code === 'FRZMHS') {
+        state.promoApplied = true;
+        state.promoCode = code;
+        saveState();
+        renderCart();
+        showToast('Kode FRZMHS aktif: simulasi diskon 10% diterapkan!');
+      } else {
+        state.promoApplied = false;
+        state.promoCode = code;
+        saveState();
+        renderCart();
+        showToast('Kode promo tidak dikenal (coba: FRZMHS).');
+      }
+    }
+
+    // ================================================================
+    // RENDER CHROME (badges, nav active, sticky cart bar)
+    // ================================================================
+    function renderChrome() {
+      const cartCount = state.cart.reduce((s, c) => s + c.qty, 0);
+      const pendingCount = state.bookings.filter(b => b.status === 'Menunggu Verifikasi').length;
+      document.getElementById('navCartBadge').textContent = cartCount;
+      document.getElementById('navPendingBadge').textContent = pendingCount;
+
+      ['catalog','detail','cart','invoice','status','vendor'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('active', state.view === v);
+      });
+
+      document.getElementById('navCatalog').classList.toggle('active-nav', state.view === 'catalog' || state.view === 'detail');
+      document.getElementById('navStatus').classList.toggle('active-nav', state.view === 'status');
+      document.getElementById('navVendor').classList.toggle('active-nav', state.view === 'vendor');
+
+      const bar = document.getElementById('stickyCartBar');
+      const showBar = cartCount > 0 && (state.view === 'catalog' || state.view === 'detail');
+      bar.classList.toggle('hidden', !showBar);
+      if (showBar) {
+        const totals = getCartTotals();
+        document.getElementById('scbCount').textContent = cartCount;
+        document.getElementById('scbDate').textContent = `${formatDateShort(state.startDate)} · ${state.duration} hari`;
+        document.getElementById('scbTotal').textContent = rp(totals.total);
+      }
+    }
+
+    // ================================================================
+    // SCREEN 1: CATALOG
+    // ================================================================
+    function renderCatalog() {
+      // Quick checker sync
+      document.getElementById('qcDateInput').value = state.startDate;
+      document.getElementById('btnDayToday').classList.toggle('active', state.startDate === '2026-12-19');
+      document.getElementById('btnDayTomorrow').classList.toggle('active', state.startDate === '2026-12-20');
+      document.getElementById('btnDayNextSat').classList.toggle('active', state.startDate === '2026-12-26');
+      document.getElementById('qcDurLabel').textContent = `${state.duration} Hari`;
+      document.getElementById('qcScheduleText').textContent = `Jadwal aktif: ${formatDateLong(state.startDate)} (${state.duration * 24} jam)`;
+
+      const readyCount = CATALOG.filter(item => getAvailableQty(item.id, state.startDate, state.duration) > 0).length;
+      document.getElementById('qcStockBadge').textContent = `${readyCount} / ${CATALOG.length} unit contoh siap sewa`;
+
+      // Category cards
+      document.getElementById('categoryStrip').innerHTML = CATEGORIES.map(cat => {
+        const cnt = cat.id === 'Semua' ? CATALOG.length : CATALOG.filter(x => x.cat === cat.id).length;
+        return `<button class="cat-card ${state.category === cat.id ? 'active' : ''}" role="tab" aria-selected="${state.category === cat.id}" onclick="setCategory('${cat.id}')">
+          <div class="cat-arch" aria-hidden="true">${cat.icon}</div>
+          <div class="cat-name">${esc(cat.name)}</div>
+          <div class="cat-cnt">${cnt} unit</div>
+        </button>`;
+      }).join('');
+
+      // Filter list
+      const q = state.search.trim().toLowerCase();
+      const filtered = CATALOG.filter(item => {
+        const okCat = state.category === 'Semua' || item.cat === state.category;
+        const okQ = !q || item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q) || item.specs.toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      document.getElementById('activeFilterDate').textContent = `${formatDateShort(state.startDate)} (${state.duration}h)`;
+      document.getElementById('activeFilterCat').textContent = state.category === 'Semua' ? 'Semua Kategori' : state.category;
+      document.getElementById('activeFilterCount').textContent = `${filtered.length} alat`;
+
+      const grid = document.getElementById('katalogGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;">
+          <h3>Alat tidak ditemukan</h3>
+          <p class="muted small">Tidak ada hasil untuk pencarian "${esc(state.search)}" di kategori ini.</p>
+          <button class="btn btn-primary btn-sm" onclick="clearFilters()">Tampilkan Semua Alat</button>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const avail = getAvailableQty(item.id, state.startDate, state.duration, state.editingCode);
+        const isReady = avail > 0;
+        const inCart = state.cart.find(c => c.id === item.id);
+        return `<article class="gear-card">
+          <div class="gear-thumb">
+            <div class="wf-placeholder">[Foto Alat:<br>${esc(item.cat)}]</div>
+            ${gearIconSVG(item.cat)}
+            <div class="gear-badges">
+              <span class="badge badge-cat">${esc(item.cat)}</span>
+              <div style="display:flex;gap:4px;flex-direction:column;align-items:flex-end;">
+                ${item.badge ? `<span class="badge badge-red">${esc(item.badge)}</span>` : ''}
+                ${isReady
+                  ? `<span class="badge badge-ok">✓ Tersedia (${avail})</span>`
+                  : `<span class="badge badge-busy">◷ Sedang Dipakai</span>`}
+              </div>
+            </div>
+          </div>
+          <div class="gear-body">
+            <h3 class="gear-title">${esc(item.name)}</h3>
+            <div class="gear-sub">${isReady ? `${avail} unit siap pakai` : 'Terjadwal pada ' + formatDateShort(state.startDate)}</div>
+            <div class="gear-price">${rp(item.price)} <small>per 24 jam</small></div>
+            <div class="gear-actions">
+              <button class="btn btn-outline btn-sm" onclick="openDetail('${item.id}')">${isReady ? 'Detail & Cek' : 'Lihat Alternatif'}</button>
+              ${isReady
+                ? `<button class="btn ${inCart ? 'btn-success' : 'btn-primary'} btn-sm" onclick="addToCart('${item.id}')" aria-label="Tambah ${esc(item.name)} ke List Sewa">${inCart ? `✓ (${inCart.qty})` : '+ Sewa'}</button>`
+                : `<button class="btn btn-outline btn-sm" disabled aria-label="Sedang dipakai">Penuh</button>`}
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    // ================================================================
+    // SCREEN 2: DETAIL ALAT & CEK TANGGAL
+    // ================================================================
+    function renderDetail() {
+      const item = getItem(state.selectedDetailId) || CATALOG[0];
+      const avail = getAvailableQty(item.id, state.startDate, state.duration, state.editingCode);
+      const isReady = avail > 0;
+      const alts = isReady ? [] : getSimilarAvailable(item, state.startDate, state.duration);
+      const endDate = addDays(state.startDate, state.duration);
+
+      let statusHTML = '';
+      if (isReady) {
+        statusHTML = `<div class="status-box ok">
+          <strong>✓ Tersedia pada ${formatDateLong(state.startDate)} – ${formatDateLong(endDate)} (${state.duration} hari)</strong>
+          <div style="margin-top:4px;">Tersisa <strong>${avail} dari ${item.stock} unit</strong> siap digunakan. Estimasi biaya sewa: <strong>${rp(item.price * state.duration)}</strong> (Tanpa DP / 0%).</div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="addToCart('${item.id}')">+ Tambah ke List Sewa</button>
+            <button class="btn btn-outline" onclick="addToCart('${item.id}'); navigate('cart');">Sewa &amp; Isi Data →</button>
+          </div>
+        </div>`;
+      } else if (alts.length > 0) {
+        statusHTML = `<div class="status-box busy">
+          <strong>◷ Maaf, ${esc(item.name)} sedang dipakai pada ${formatDateShort(state.startDate)} (${state.duration} hari).</strong>
+          <div style="margin-top:4px;">Tenang, ada <strong>rekomendasi alat serupa</strong> yang tersedia di tanggal yang sama:</div>
+          <div class="alt-list">
+            ${alts.map(a => `<div class="alt-card">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--ink);">${esc(a.name)}</div>
+                <div class="small muted">${rp(a.price)}/hari · ✓ Tersedia</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openDetail('${a.id}')">Pilih</button>
+            </div>`).join('')}
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn btn-outline btn-sm" onclick="setStartDate('2026-12-19')">Coba Tanggal Lain (19 Des)</button>
+          </div>
+        </div>`;
+      } else {
+        statusHTML = `<div class="status-box err">
+          <strong>✕ Mohon maaf, unit ini sedang dipakai pada ${formatDateShort(state.startDate)} (${state.duration} hari).</strong>
+          <div style="margin-top:4px;">Saat ini belum ada stok alat pengganti yang serupa untuk tanggal tersebut. Silakan pilih tanggal lain atau lihat kategori alat lainnya.</div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="setStartDate('2026-12-19')">Ubah ke 19 Des</button>
+            <button class="btn btn-primary btn-sm" onclick="navigate('catalog')">Kembali ke Katalog</button>
+          </div>
+        </div>`;
+      }
+
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-visual">
+            <div class="wf-placeholder">[Placeholder Foto Besar Alat:<br>${esc(item.name)}]</div>
+            ${gearIconSVG(item.cat)}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge badge-cat">${esc(item.cat)}</span>
+              ${item.example ? '<span class="badge badge-info">Data Contoh Prototype</span>' : '<span class="badge badge-ok">Item Referensi FRZ</span>'}
+            </div>
+          </div>
+          <div>
+            <h2 style="margin:0 0 6px;">${esc(item.name)}</h2>
+            <div style="font-size:22px;font-weight:900;color:var(--navy-900);margin-bottom:10px;">${rp(item.price)} <span class="small muted">/ 24 jam</span></div>
+            <p style="margin:0 0 8px;font-size:14px;">${esc(item.specs)}</p>
+            <p style="margin:0 0 14px;font-size:13px;color:var(--muted);"><strong>Kelengkapan:</strong> ${esc(item.includes)}</p>
+
+            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <div>
+                <label for="detailStartDate" style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px;">Tanggal Mulai Sewa</label>
+                <input id="detailStartDate" type="date" value="${state.startDate}" onchange="setStartDate(this.value)" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;" />
+              </div>
+              <div>
+                <span style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px;">Durasi</span>
+                <div class="stepper light">
+                  <button onclick="changeDuration(-1)" aria-label="Kurangi durasi">−</button>
+                  <span>${state.duration} Hari</span>
+                  <button class="plus-red" onclick="changeDuration(1)" aria-label="Tambah durasi">+</button>
+                </div>
+              </div>
+            </div>
+
+            ${statusHTML}
+
+            <div class="small muted">
+              <strong>Ketentuan Jaminan:</strong> KTP, KTM, atau SIM asli diserahkan secara fisik saat pengambilan alat (tanpa unggah foto dokumen di web).
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================================================================
+    // SCREEN 3: LIST SEWA & FORM DATA DIRI
+    // ================================================================
+    function updateFormField(key, value) {
+      state.form[key] = value;
+      if (formErrors[key]) {
+        delete formErrors[key];
+        const mapId = { name:'fName', phone:'fPhone', city:'fCity', campus:'fCampus', address:'fAddress' };
+        const el = document.getElementById(mapId[key]);
+        if (el) {
+          el.classList.remove('invalid');
+          const errEl = el.parentElement.querySelector('.field-err');
+          if (errEl) errEl.textContent = '';
+        }
+      }
+      saveState();
+      if (key === 'guarantee') renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartContent');
+      if (state.cart.length === 0) {
+        container.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;padding:40px 20px;">
+          <h3>List Sewa masih kosong</h3>
+          <p class="muted small">Pilih alat terlebih dahulu dari katalog untuk mengecek jadwal dan mengajukan booking.</p>
+          <button class="btn btn-primary" onclick="navigate('catalog')">Jelajahi Katalog Alat</button>
+        </div>`;
+        return;
+      }
+
+      const totals = getCartTotals();
+      const f = state.form;
+      const err = k => formErrors[k] ? `<div class="field-err">⚠ ${esc(formErrors[k])}</div>` : '<div class="field-err"></div>';
+
+      container.innerHTML = `
+        <div class="panel" style="padding:18px;">
+          ${state.editingCode ? `<div class="hint-box"><span>✏️</span><div>Sedang merevisi pesanan <strong>${esc(state.editingCode)}</strong>. Perbaiki data sesuai catatan vendor, lalu buat ulang invoice.</div></div>` : ''}
+          <div class="navy-schedule-card">
+            <div class="nsc-row">
+              <div>
+                <div class="small" style="opacity:0.8;">Tanggal Mulai Sewa</div>
+                <div style="font-size:16px;font-weight:800;">${formatDateLong(state.startDate)}</div>
+              </div>
+              <input type="date" value="${state.startDate}" onchange="setStartDate(this.value)" aria-label="Tanggal mulai sewa" class="qc-date-input" />
+            </div>
+            <div class="nsc-row">
+              <div>
+                <div class="small" style="opacity:0.8;">Durasi Penyewaan</div>
+                <div style="font-size:15px;font-weight:800;">${state.duration} Hari (${state.duration * 24} Jam)</div>
+              </div>
+              <div class="stepper">
+                <button onclick="changeDuration(-1)" aria-label="Kurangi durasi">−</button>
+                <span>${state.duration}</span>
+                <button class="plus-red" onclick="changeDuration(1)" aria-label="Tambah durasi">+</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom:10px;">Unit Dipilih (${state.cart.reduce((s,c)=>s+c.qty,0)})</h3>
+          ${state.cart.map(c => {
+            const it = getItem(c.id);
+            return `<div class="cart-item">
+              <div class="cart-item-ico">
+                <div class="wf-placeholder">[Img]</div>
+                ${gearIconSVG(it.cat)}
+              </div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">${esc(it.name)}</div>
+                <div class="cart-item-price">${rp(it.price)}/hari</div>
+              </div>
+              <div class="stepper light">
+                <button onclick="updateCartQty('${it.id}', -1)" aria-label="Kurangi jumlah ${esc(it.name)}">−</button>
+                <span style="min-width:26px;">${c.qty}</span>
+                <button onclick="updateCartQty('${it.id}', 1)" aria-label="Tambah jumlah ${esc(it.name)}">+</button>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="removeFromCart('${it.id}')" aria-label="Hapus ${esc(it.name)}">🗑</button>
+            </div>`;
+          }).join('')}
+
+          <div style="margin-top:16px;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <label for="promoInput" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;">Punya Kode Voucher Promo? (Opsional · coba: <code>FRZMHS</code>)</label>
+            <div style="display:flex;gap:8px;">
+              <input id="promoInput" type="text" value="${esc(state.promoCode)}" placeholder="MASUKKAN KODE" oninput="state.promoCode=this.value; saveState();" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;" />
+              <button class="btn btn-primary btn-sm" onclick="applyPromo()">Pakai</button>
+            </div>
+          </div>
+
+          <div class="price-box">
+            <div class="price-row"><span>Subtotal per Hari</span><strong>${rp(totals.subtotalPerDay)}</strong></div>
+            <div class="price-row"><span>Total Sewa (${state.duration} Hari)</span><strong>${rp(totals.gross)}</strong></div>
+            ${state.promoApplied ? `<div class="price-row" style="color:var(--green-600);"><span>Diskon Promo (${esc(state.promoCode)} · 10%)</span><strong>− ${rp(totals.discount)}</strong></div>` : ''}
+            <div class="price-row dp-green"><span>✓ DP Awal (0%)</span><span>Tanpa DP (Rp 0)</span></div>
+            <div class="price-row total"><span>Pelunasan Saat Ambil</span><span>${rp(totals.total)}</span></div>
+          </div>
+        </div>
+
+        <div class="panel" style="padding:18px;">
+          <h3 style="margin-bottom:4px;">Data Penyewa &amp; Jaminan</h3>
+          <p class="small muted" style="margin:0 0 14px;">Label permanen ditampilkan di atas kolom untuk mencegah salah isi. Data ini otomatis terstruktur ke invoice &amp; spreadsheet vendor.</p>
+
+          <form onsubmit="submitBookingForm(event)" novalidate>
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="fName">Nama Lengkap / Instansi <span class="req">*</span></label>
+                <input id="fName" class="${formErrors.name ? 'invalid' : ''}" type="text" value="${esc(f.name)}" placeholder="Contoh: Muhammad Albob / Kru Studio" oninput="updateFormField('name', this.value)" />
+                ${err('name')}
+              </div>
+
+              <div class="form-field">
+                <label for="fPhone">No. WhatsApp Aktif <span class="req">*</span></label>
+                <input id="fPhone" class="${formErrors.phone ? 'invalid' : ''}" type="tel" value="${esc(f.phone)}" placeholder="0812xxxxxxxx" oninput="updateFormField('phone', this.value)" />
+                ${err('phone')}
+              </div>
+
+              <div class="form-field">
+                <label for="fPickup">Jam Pengambilan <span class="req">*</span></label>
+                <input id="fPickup" type="time" value="${esc(f.pickupTime)}" oninput="updateFormField('pickupTime', this.value)" />
+                <div class="field-err"></div>
+              </div>
+
+              <div class="form-field">
+                <label for="fCity">Asal Kota <span class="req">*</span></label>
+                <input id="fCity" class="${formErrors.city ? 'invalid' : ''}" type="text" value="${esc(f.city)}" placeholder="Contoh: Sleman / Yogyakarta" oninput="updateFormField('city', this.value)" />
+                ${err('city')}
+              </div>
+
+              <div class="form-field">
+                <label for="fCampus">Asal Kampus / Instansi <span class="req">*</span></label>
+                <input id="fCampus" class="${formErrors.campus ? 'invalid' : ''}" type="text" value="${esc(f.campus)}" placeholder="Contoh: STMM MMTC / Umum" oninput="updateFormField('campus', this.value)" />
+                ${err('campus')}
+              </div>
+
+              <div class="form-field full">
+                <label for="fAddress">Alamat Tempat Tinggal Saat Ini <span class="req">*</span></label>
+                <input id="fAddress" class="${formErrors.address ? 'invalid' : ''}" type="text" value="${esc(f.address)}" placeholder="Jalan, RT/RW, Kecamatan, Kabupaten" oninput="updateFormField('address', this.value)" />
+                ${err('address')}
+              </div>
+
+              <div class="form-field full">
+                <label>Pilih Jenis Jaminan Fisik <span class="req">*</span></label>
+                <div class="radio-cards" role="radiogroup" aria-label="Pilih jaminan fisik">
+                  ${['KTP Asli','KTM Asli','SIM Asli'].map(opt => `
+                    <label class="radio-card ${f.guarantee === opt ? 'selected' : ''}">
+                      <input type="radio" name="guarantee" value="${opt}" ${f.guarantee === opt ? 'checked' : ''} onchange="updateFormField('guarantee', '${opt}')" />
+                      <span>${opt}</span>
+                    </label>
+                  `).join('')}
+                </div>
+                <div class="small muted" style="margin-top:4px;">🔒 Demi keamanan data pribadi, tidak perlu mengunggah foto identitas di web. Dokumen fisik diserahkan saat serah terima alat.</div>
+              </div>
+
+              <div class="form-field full">
+                <label for="fNotes">Catatan Tambahan (Opsional)</label>
+                <textarea id="fNotes" rows="2" placeholder="Misal: butuh operator, lokasi acara, atau request kabel tambahan" oninput="updateFormField('notes', this.value)">${esc(f.notes)}</textarea>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="btn btn-outline" onclick="navigate('catalog')">← Tambah Alat</button>
+              <button type="submit" class="btn btn-danger" style="flex:1;">Buat Total &amp; Invoice →</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitBookingForm(e) {
+      e.preventDefault();
+      const f = state.form;
+      formErrors = {};
+      if (!f.name.trim()) formErrors.name = 'Nama lengkap atau instansi wajib diisi.';
+      if (!/^[0-9+\-\s]{9,15}$/.test(f.phone.trim())) formErrors.phone = 'Masukkan nomor WhatsApp aktif (9–15 digit).';
+      if (!f.city.trim()) formErrors.city = 'Asal kota wajib diisi (syarat verifikasi vendor).';
+      if (!f.campus.trim()) formErrors.campus = 'Asal kampus/instansi wajib diisi (tulis "Umum" jika non-mahasiswa).';
+      if (!f.address.trim()) formErrors.address = 'Alamat tempat tinggal saat ini wajib diisi.';
+
+      if (Object.keys(formErrors).length > 0) {
+        renderCart();
+        showToast(`Lengkapi ${Object.keys(formErrors).length} kolom wajib yang ditandai merah.`);
+        return;
+      }
+
+      // Double check stock overlap
+      const busyItem = state.cart.find(c => c.qty > getAvailableQty(c.id, state.startDate, state.duration, state.editingCode));
+      if (busyItem) {
+        showToast(`${getItem(busyItem.id).name} tidak tersedia pada tanggal ini.`);
+        return;
+      }
+
+      const totals = getCartTotals();
+      const code = state.editingCode || `FRZ-2612-${Math.floor(104 + Math.random() * 890)}`;
+      state.draftInvoice = {
+        code,
+        createdAt: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }),
+        startDate: state.startDate,
+        duration: state.duration,
+        pickupTime: f.pickupTime || '09:00',
+        items: state.cart.map(c => {
+          const it = getItem(c.id);
+          return { id: it.id, name: it.name, qty: c.qty, price: it.price };
+        }),
+        subtotalPerDay: totals.subtotalPerDay,
+        discount: totals.discount,
+        total: totals.total,
+        renter: { ...f },
+        status: 'Menunggu Verifikasi',
+        vendorNote: '',
+        guaranteeReceived: false,
+        conditionNote: '',
+        syncedAt: ''
+      };
+      saveState();
+      navigate('invoice');
+    }
+
+    // ================================================================
+    // SCREEN 4: TOTAL, INVOICE & SEND TO WHATSAPP SIMULATION
+    // ================================================================
+    function buildWAMessage(inv) {
+      const lines = inv.items.map(i => `- ${i.name} (${i.qty}x) = ${rp(i.price * i.qty * inv.duration)}`).join('\n');
+      return `Halo FRZ Multimedia, saya ingin konfirmasi booking:\n` +
+        `Kode Booking: ${inv.code}\n` +
+        `Tanggal Sewa: ${formatDateLong(inv.startDate)} (${inv.duration} hari)\n` +
+        `Jam Ambil: ${inv.pickupTime} WIB\n\n` +
+        `Daftar Alat:\n${lines}\n\n` +
+        `Total: ${rp(inv.total)} (DP 0% / Bayar saat ambil)\n\n` +
+        `Data Penyewa:\n` +
+        `- Nama: ${inv.renter.name}\n` +
+        `- No. WA: ${inv.renter.phone}\n` +
+        `- Asal Kota: ${inv.renter.city}\n` +
+        `- Asal Kampus/Instansi: ${inv.renter.campus}\n` +
+        `- Alamat Tinggal: ${inv.renter.address}\n` +
+        `- Jaminan Fisik: ${inv.renter.guarantee}\n` +
+        (inv.renter.notes ? `- Catatan: ${inv.renter.notes}\n` : '') +
+        `\nMohon cek ketersediaan dan ACC melalui web. Terima kasih!`;
+    }
+
+    function renderInvoice() {
+      const inv = state.draftInvoice;
+      if (!inv) {
+        document.getElementById('invoiceContent').innerHTML = `<div class="panel" style="text-align:center;">
+          <h3>Belum ada invoice aktif</h3>
+          <p class="muted small">Silakan lengkapi formulir di List Sewa untuk membuat ringkasan invoice.</p>
+          <button class="btn btn-primary" onclick="navigate('cart')">Ke List Sewa</button>
+        </div>`;
+        return;
+      }
+
+      document.getElementById('invoiceContent').innerHTML = `
+        <div class="hint-box no-print" style="max-width:760px;margin:0 auto 14px;">
+          <span>🔍</span>
+          <div><strong>Langkah Pencegahan Kesalahan (Error Prevention):</strong> Periksa ulang daftar alat, tanggal, identitas, dan jenis jaminan di bawah sebelum menekan <em>Kirim Invoice ke WhatsApp Vendor</em>.</div>
+        </div>
+        <div class="invoice-paper">
+          <div class="inv-head">
+            <div>
+              <div class="small" style="opacity:0.8;text-transform:uppercase;letter-spacing:0.06em;">Ringkasan Invoice Pemesanan · FRZ Multimedia</div>
+              <div class="inv-code">${esc(inv.code)}</div>
+              <div class="small" style="opacity:0.85;">Dibuat: ${esc(inv.createdAt)} · Status Awal: Draft (Belum Terkirim)</div>
+            </div>
+            <span class="badge badge-info">DP 0% · Pelunasan Saat Ambil</span>
+          </div>
+          <div class="inv-body">
+            <div class="inv-meta-grid">
+              <div class="inv-meta-box">
+                <div style="font-weight:800;color:var(--navy-900);margin-bottom:4px;">Jadwal Sewa</div>
+                <div>Mulai: <strong>${formatDateLong(inv.startDate)}</strong></div>
+                <div>Selesai: <strong>${formatDateLong(addDays(inv.startDate, inv.duration))}</strong></div>
+                <div>Durasi: <strong>${inv.duration} Hari (${inv.duration * 24} Jam)</strong></div>
+                <div>Jam Ambil: <strong>${esc(inv.pickupTime)} WIB</strong></div>
+              </div>
+              <div class="inv-meta-box">
+                <div style="font-weight:800;color:var(--navy-900);margin-bottom:4px;">Identitas &amp; Jaminan Penyewa</div>
+                <div><strong>${esc(inv.renter.name)}</strong> (${esc(inv.renter.phone)})</div>
+                <div>Asal: ${esc(inv.renter.city)} · ${esc(inv.renter.campus)}</div>
+                <div>Domisili: ${esc(inv.renter.address)}</div>
+                <div>Jaminan Fisik: <strong>${esc(inv.renter.guarantee)}</strong></div>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:16px;">
+              <table class="inv-table" style="margin-bottom:0;">
+                <thead>
+                  <tr><th>Alat</th><th>Qty</th><th>Harga/Hari</th><th style="text-align:right;">Subtotal (${inv.duration}h)</th></tr>
+                </thead>
+                <tbody>
+                  ${inv.items.map(i => `<tr>
+                    <td><strong>${esc(i.name)}</strong></td>
+                    <td>${i.qty}</td>
+                    <td>${rp(i.price)}</td>
+                    <td style="text-align:right;">${rp(i.price * i.qty * inv.duration)}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="price-box" style="margin-bottom:18px;">
+              <div class="price-row"><span>Subtotal per Hari</span><strong>${rp(inv.subtotalPerDay)}</strong></div>
+              ${inv.discount > 0 ? `<div class="price-row" style="color:var(--green-600);"><span>Diskon Voucher</span><strong>− ${rp(inv.discount)}</strong></div>` : ''}
+              <div class="price-row dp-green"><span>✓ DP Awal (0%)</span><span>Tanpa DP (Rp 0)</span></div>
+              <div class="price-row total"><span>Total Pelunasan Saat Ambil</span><span>${rp(inv.total)}</span></div>
+            </div>
+
+            ${inv.renter.notes ? `<div class="small muted" style="margin-bottom:16px;"><strong>Catatan tambahan:</strong> ${esc(inv.renter.notes)}</div>` : ''}
+
+            <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="navigate('cart')">← Edit Data</button>
+              <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / RAB PDF</button>
+              <button class="btn btn-danger" style="flex:1;" onclick="sendInvoiceToWA()">💬 Kirim Invoice ke WhatsApp Vendor →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sendInvoiceToWA() {
+      const inv = state.draftInvoice;
+      if (!inv) return;
+
+      // Save or update booking in state
+      const existingIdx = state.bookings.findIndex(b => b.code === inv.code);
+      const savedBooking = { ...inv, status: 'Menunggu Verifikasi', vendorNote: '' };
+      if (existingIdx >= 0) state.bookings[existingIdx] = savedBooking;
+      else state.bookings.unshift(savedBooking);
+
+      const waText = buildWAMessage(savedBooking);
+      state.selectedOrderCode = savedBooking.code;
+      state.cart = [];
+      state.editingCode = null;
+      state.draftInvoice = null;
+      state.promoApplied = false;
+      state.promoCode = '';
+      saveState();
+      renderChrome();
+
+      openModal('Simulasi Pengiriman Invoice ke WhatsApp', `
+        <div class="status-box ok" style="margin-top:0;">
+          <strong>✓ Pesanan ${esc(savedBooking.code)} tercatat dengan status "Menunggu Verifikasi"!</strong>
+          <div class="small" style="margin-top:4px;">Pada prototype ini, sistem tidak mengirim pesan sungguhan ke WhatsApp vendor agar aman saat uji coba dosen. Berikut draf pesan yang siap diteruskan:</div>
+        </div>
+        <div class="wa-preview" id="waDraftText">${esc(waText)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('waDraftText').textContent)">📋 Salin Pesan WA</button>
+          <button class="btn btn-primary btn-sm" onclick="closeModal(); navigate('status');">Pantau Status Pesanan →</button>
+          <button class="btn btn-danger btn-sm" onclick="closeModal(); state.vendorLoggedIn=true; state.vendorTab='queue'; navigate('vendor');">Simulasikan ACC di Panel Vendor →</button>
+        </div>
+      `);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Pesan invoice disalin ke clipboard!'));
+      } else {
+        showToast('Clipboard tidak diizinkan browser; blok dan salin manual.');
+      }
+    }
+
+    // ================================================================
+    // SCREEN 5: STATUS PESANAN PENYEWA
+    // ================================================================
+    function renderStatus() {
+      const codeInput = document.getElementById('statusCodeInput');
+      if (state.selectedOrderCode) codeInput.value = state.selectedOrderCode;
+
+      document.getElementById('quickCodesRow').innerHTML =
+        `<span class="muted">Akses cepat kode tersimpan:</span>` +
+        state.bookings.map(b =>
+          `<button class="btn btn-outline btn-sm" onclick="document.getElementById('statusCodeInput').value='${esc(b.code)}'; state.selectedOrderCode='${esc(b.code)}'; renderStatusResult('${esc(b.code)}');">${esc(b.code)}</button>`
+        ).join('');
+
+      const target = state.selectedOrderCode || (state.bookings[0]?.code ?? '');
+      renderStatusResult(target);
+    }
+
+    function lookupStatus() {
+      const code = document.getElementById('statusCodeInput').value.trim().toUpperCase();
+      if (!code) { showToast('Masukkan kode booking terlebih dahulu.'); return; }
+      state.selectedOrderCode = code;
+      saveState();
+      renderStatusResult(code);
+    }
+
+    function renderStatusResult(code) {
+      const box = document.getElementById('statusResult');
+      const b = state.bookings.find(x => x.code.toUpperCase() === String(code).toUpperCase());
+      if (!b) {
+        box.innerHTML = `<div class="panel"><p class="muted">Kode booking <strong>${esc(code)}</strong> tidak ditemukan. Periksa kembali kode atau klik akses cepat di atas.</p></div>`;
+        return;
+      }
+
+      const steps = ['Diajukan', 'Verifikasi', 'ACC / Terjadwal', 'Diambil', 'Selesai'];
+      const idxMap = {
+        'Menunggu Verifikasi': 1,
+        'Perlu Revisi': 1,
+        'Ditolak': 1,
+        'Terjadwal': 2,
+        'Diambil': 3,
+        'Selesai': 4
+      };
+      const curIdx = idxMap[b.status] ?? 0;
+      const isStopped = b.status === 'Ditolak' || b.status === 'Perlu Revisi';
+
+      let callout = '';
+      if (b.status === 'Menunggu Verifikasi') {
+        callout = `<div class="status-box busy"><strong>⏳ Menunggu Verifikasi &amp; ACC Vendor</strong><div class="small" style="margin-top:4px;">Vendor akan memeriksa ketersediaan stok &amp; data identitas Anda melalui Panel Vendor web. Ingin menguji proses ACC? Buka <em>Panel Vendor</em>.</div><div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="state.vendorLoggedIn=true; state.vendorTab='queue'; navigate('vendor');">Buka Panel Vendor (Simulasi UF2) →</button></div></div>`;
+      } else if (b.status === 'Perlu Revisi') {
+        callout = `<div class="status-box busy"><strong>✏️ Vendor Meminta Revisi Data</strong><div class="small" style="margin-top:4px;">Catatan vendor: <em>"${esc(b.vendorNote || 'Mohon lengkapi data yang belum sesuai.')}"</em></div><div style="margin-top:10px;"><button class="btn btn-warning btn-sm" onclick="loadBookingForRevision('${esc(b.code)}')">Perbaiki Data &amp; Kirim Ulang →</button></div></div>`;
+      } else if (b.status === 'Ditolak') {
+        callout = `<div class="status-box err"><strong>✕ Mohon Maaf, Pesanan Ditolak / Stok Penuh</strong><div class="small" style="margin-top:4px;">Keterangan vendor: <em>"${esc(b.vendorNote || 'Stok sedang dipakai pada tanggal tersebut.')}"</em></div><div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="navigate('catalog')">Pilih Alat / Tanggal Lain</button></div></div>`;
+      } else if (b.status === 'Terjadwal') {
+        callout = `<div class="status-box ok"><strong>✓ Booking Resmi Jadi (Disetujui / ACC)!</strong><div class="small" style="margin-top:4px;">Jadwal Anda sudah terkunci di spreadsheet vendor. Silakan ambil alat pada <strong>${formatDateLong(b.startDate)} pukul ${esc(b.pickupTime)} WIB</strong> dengan membawa jaminan fisik <strong>${esc(b.renter.guarantee)}</strong> &amp; pelunasan <strong>${rp(b.total)}</strong>.</div>${b.vendorNote ? `<div class="small" style="margin-top:4px;">Pesan vendor: <em>"${esc(b.vendorNote)}"</em></div>` : ''}</div>`;
+      } else if (b.status === 'Diambil') {
+        callout = `<div class="status-box ok"><strong>📦 Alat Sedang Dipinjam</strong><div class="small" style="margin-top:4px;">Jaminan fisik (${esc(b.renter.guarantee)}) sedang disimpan vendor. Jadwal pengembalian: <strong>${formatDateLong(addDays(b.startDate, b.duration))} pukul ${esc(b.pickupTime)} WIB</strong>.</div></div>`;
+      } else if (b.status === 'Selesai') {
+        callout = `<div class="status-box ok"><strong>✓ Transaksi Selesai</strong><div class="small" style="margin-top:4px;">Alat telah dikembalikan lengkap dan jaminan fisik (${esc(b.renter.guarantee)}) sudah dikembalikan. Terima kasih telah menyewa di FRZ Multimedia!</div></div>`;
+      }
+
+      box.innerHTML = `<div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="small muted">Kode Booking</div>
+            <h2 style="margin:0;">${esc(b.code)}</h2>
+          </div>
+          ${statusBadgeHTML(b.status)}
+        </div>
+
+        <div class="stepper-track" aria-label="Tahapan status pesanan">
+          ${steps.map((lbl, i) => {
+            let cls = '';
+            if (isStopped && i === 1) cls = 'stopped';
+            else if (i < curIdx) cls = 'done';
+            else if (i === curIdx) cls = 'current';
+            return `<div class="st-step ${cls}">${i < curIdx ? '✓ ' : ''}${lbl}</div>`;
+          }).join('')}
+        </div>
+
+        ${callout}
+
+        <div class="inv-meta-grid" style="margin-top:14px;">
+          <div class="inv-meta-box">
+            <strong>Unit &amp; Jadwal</strong>
+            <div style="margin-top:4px;">${b.items.map(i => `${esc(i.name)} (${i.qty}x)`).join('<br>')}</div>
+            <div class="small muted" style="margin-top:6px;">${formatDateLong(b.startDate)} · ${b.duration} hari · Ambil ${esc(b.pickupTime)} WIB</div>
+          </div>
+          <div class="inv-meta-box">
+            <strong>Ringkasan Biaya &amp; Jaminan</strong>
+            <div style="margin-top:4px;">Total: <strong>${rp(b.total)}</strong> (DP 0%)</div>
+            <div>Jaminan Fisik: <strong>${esc(b.renter.guarantee)}</strong></div>
+            <div class="small muted" style="margin-top:4px;">Atas nama: ${esc(b.renter.name)} (${esc(b.renter.city)})</div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function loadBookingForRevision(code) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+      state.editingCode = b.code;
+      state.startDate = b.startDate;
+      state.duration = b.duration;
+      state.cart = b.items.map(i => ({ id: i.id, qty: i.qty }));
+      state.form = { ...b.renter };
+      saveState();
+      navigate('cart');
+      showToast(`Memuat data ${code} untuk direvisi.`);
+    }
+
+    // ================================================================
+    // SCREENS 6, 7, 8: PANEL VENDOR (UF2) & SPREADSHEET (UF3)
+    // ================================================================
+    function renderVendor() {
+      const wrap = document.getElementById('vendorContent');
+      const tag = document.getElementById('vendorScreenTag');
+
+      if (!state.vendorLoggedIn) {
+        tag.textContent = 'Layar 6 · Akses Panel Vendor (UF2)';
+        wrap.innerHTML = `<div class="panel" style="max-width:480px;margin:20px auto;text-align:center;padding:30px 24px;">
+          <div style="font-size:36px;margin-bottom:8px;" aria-hidden="true">🔐</div>
+          <h2>Panel Pemilik / Admin FRZ</h2>
+          <p class="muted small">Gunakan tombol masuk cepat di bawah untuk mensimulasikan sisi <strong>User Flow 2</strong> (verifikasi &amp; ACC di web) dan <strong>User Flow 3</strong> (sinkronisasi spreadsheet &amp; serah terima).</p>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="state.vendorLoggedIn=true; saveState(); renderVendor();">Masuk sebagai Pemilik FRZ (Mode Simulasi)</button>
+        </div>`;
+        return;
+      }
+
+      const pendingCount = state.bookings.filter(b => b.status === 'Menunggu Verifikasi').length;
+      const sheetCount = state.bookings.filter(b => ['Terjadwal','Diambil','Selesai'].includes(b.status)).length;
+
+      const tabsHTML = `<div class="subtabs">
+        <button class="btn-pill ${state.vendorTab === 'queue' ? 'btn-navy' : ''}" onclick="state.vendorTab='queue'; saveState(); renderVendor();">Antrean Pesanan · UF2 (${pendingCount} baru)</button>
+        <button class="btn-pill ${state.vendorTab === 'sheet' ? 'btn-navy' : ''}" onclick="state.vendorTab='sheet'; saveState(); renderVendor();">Spreadsheet &amp; Serah Terima · UF3 (${sheetCount} data)</button>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="state.vendorLoggedIn=false; saveState(); renderVendor();">Keluar Panel</button>
+      </div>`;
+
+      if (state.vendorTab === 'queue') {
+        tag.textContent = 'Layar 6 & 7 · Antrean Pesanan & Verifikasi ACC (UF2)';
+        const filters = ['Semua','Menunggu Verifikasi','Perlu Revisi','Terjadwal','Ditolak'];
+        const list = state.bookings.filter(b => state.vendorFilter === 'Semua' || b.status === state.vendorFilter);
+
+        const activeOrder = list.find(b => b.code === state.selectedOrderCode) || list[0];
+        let detailHTML = '';
+        if (activeOrder) {
+          const conflicts = findConflictsForBooking(activeOrder);
+          detailHTML = `<div class="panel" style="border:2px solid var(--navy-900);margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <div>
+                <div class="small muted">Layar 7 · Detail Verifikasi &amp; Aksi Vendor</div>
+                <h3 style="margin:0;font-size:19px;">${esc(activeOrder.code)} — ${esc(activeOrder.renter.name)}</h3>
+              </div>
+              ${statusBadgeHTML(activeOrder.status)}
+            </div>
+
+            ${conflicts.length > 0 && activeOrder.status === 'Menunggu Verifikasi'
+              ? `<div class="status-box err"><strong>⚠ Peringatan Bentrok Jadwal Terdeteksi!</strong><div class="small">${conflicts.map(c => esc(c)).join('<br>')}</div></div>`
+              : `<div class="status-box ok"><strong>✓ Pengecekan Jadwal Otomatis: Aman</strong><div class="small">Tidak ada bentrok jadwal dengan pesanan Terjadwal/Diambil lainnya di spreadsheet.</div></div>`}
+
+            <div class="inv-meta-grid">
+              <div class="inv-meta-box">
+                <strong>Data Diri &amp; Jaminan Penyewa</strong>
+                <div>Nama: <strong>${esc(activeOrder.renter.name)}</strong></div>
+                <div>WA: ${esc(activeOrder.renter.phone)}</div>
+                <div>Asal Kota: <strong>${esc(activeOrder.renter.city)}</strong></div>
+                <div>Kampus/Instansi: <strong>${esc(activeOrder.renter.campus)}</strong></div>
+                <div>Domisili: ${esc(activeOrder.renter.address)}</div>
+                <div>Jaminan Fisik: <strong>${esc(activeOrder.renter.guarantee)}</strong></div>
+              </div>
+              <div class="inv-meta-box">
+                <strong>Rincian Unit &amp; Jadwal</strong>
+                <div>${activeOrder.items.map(i => `• ${esc(i.name)} (${i.qty}x)`).join('<br>')}</div>
+                <div style="margin-top:6px;">Tanggal: <strong>${formatDateLong(activeOrder.startDate)}</strong> (${activeOrder.duration} hari)</div>
+                <div>Jam Ambil: <strong>${esc(activeOrder.pickupTime)} WIB</strong></div>
+                <div>Total: <strong>${rp(activeOrder.total)}</strong> (DP 0%)</div>
+                ${activeOrder.renter.notes ? `<div class="small muted" style="margin-top:4px;">Catatan: ${esc(activeOrder.renter.notes)}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="vendorDecisionNote">Catatan / Alasan Vendor (Wajib diisi jika Revisi atau Tolak)</label>
+              <textarea id="vendorDecisionNote" rows="2" placeholder="Contoh: Jadwal aman, silakan bawa jaminan fisik pukul 09:00 WIB / atau saran alat alternatif">${esc(activeOrder.vendorNote || '')}</textarea>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-success" onclick="vendorAction('${esc(activeOrder.code)}','ACC')">✓ ACC Pesanan di Web (→ Spreadsheet)</button>
+              <button class="btn btn-warning" onclick="vendorAction('${esc(activeOrder.code)}','REVISI')">✏️ Perlu Revisi</button>
+              <button class="btn btn-danger" onclick="vendorAction('${esc(activeOrder.code)}','TOLAK')">✕ Tolak / Stok Penuh</button>
+            </div>
+          </div>`;
+        }
+
+        wrap.innerHTML = tabsHTML + `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            ${filters.map(f => `<button class="btn btn-sm ${state.vendorFilter === f ? 'btn-primary' : 'btn-outline'}" onclick="state.vendorFilter='${f}'; renderVendor();">${esc(f)}</button>`).join('')}
+          </div>
+          ${list.length === 0 ? `<div class="panel"><p class="muted small" style="margin:0;">Tidak ada pesanan dengan filter "${esc(state.vendorFilter)}".</p></div>` :
+            list.map(b => `<div class="order-card" style="${activeOrder && activeOrder.code === b.code ? 'border-color:var(--navy-900);background:var(--blue-50);' : ''}">
+              <div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <strong>${esc(b.code)}</strong>
+                  ${statusBadgeHTML(b.status)}
+                </div>
+                <div class="small muted">${esc(b.renter.name)} · ${esc(b.renter.city)} · ${formatDateShort(b.startDate)} (${b.duration}h) · ${rp(b.total)} · Jaminan: ${esc(b.renter.guarantee)}</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="state.selectedOrderCode='${esc(b.code)}'; renderVendor();">Periksa &amp; Tindak</button>
+            </div>`).join('')}
+          ${detailHTML}
+        `;
+      } else {
+        tag.textContent = 'Layar 8 · Tabel Spreadsheet & Siklus Serah Terima (UF3)';
+        const rows = state.bookings.filter(b => ['Terjadwal','Diambil','Selesai'].includes(b.status));
+        const totalConflicts = rows.filter(b => b.status !== 'Selesai' && findConflictsForBooking(b).length > 0).length;
+
+        wrap.innerHTML = tabsHTML + `
+          <div class="panel" style="padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0;">Database Spreadsheet Terintegrasi (Simulasi UF3)</h3>
+                <div class="small muted">Pesanan yang di-ACC di Panel Vendor otomatis masuk sebagai baris terstruktur di sini dan mengunci tanggal stok.</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="badge ${totalConflicts > 0 ? 'badge-err' : 'badge-ok'}">${totalConflicts > 0 ? `⚠ ${totalConflicts} Bentrok` : '✓ 0 Bentrok Terdeteksi'}</span>
+                <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇ Unduh CSV Spreadsheet</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="sheet">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Penyewa &amp; Kontak</th>
+                    <th>Kota / Kampus</th>
+                    <th>Alat &amp; Jadwal</th>
+                    <th>Total</th>
+                    <th>Jaminan</th>
+                    <th>Status</th>
+                    <th>Aksi Siklus UF3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Belum ada pesanan di-ACC.</td></tr>` :
+                    rows.map(b => `<tr>
+                      <td><strong>${esc(b.code)}</strong><div class="small muted">${b.syncedAt ? 'Sync ' + esc(b.syncedAt) : ''}</div></td>
+                      <td><strong>${esc(b.renter.name)}</strong><div class="small muted">${esc(b.renter.phone)}<br>${esc(b.renter.address)}</div></td>
+                      <td>${esc(b.renter.city)}<div class="small muted">${esc(b.renter.campus)}</div></td>
+                      <td>${b.items.map(i => `${esc(i.name)} (${i.qty}x)`).join('<br>')}<div class="small muted">${formatDateShort(b.startDate)} · ${b.duration}h · ${esc(b.pickupTime)}</div></td>
+                      <td><strong>${rp(b.total)}</strong></td>
+                      <td><strong>${esc(b.renter.guarantee)}</strong><div class="small muted">${b.guaranteeReceived ? '✓ Diterima fisik' : 'Belum diserahkan'}</div></td>
+                      <td>${statusBadgeHTML(b.status)}${b.conditionNote ? `<div class="small" style="color:var(--amber-700);margin-top:4px;">Catatan: ${esc(b.conditionNote)}</div>` : ''}</td>
+                      <td>
+                        ${b.status === 'Terjadwal' ? `<button class="btn btn-primary btn-sm" onclick="handoverPickup('${esc(b.code)}')">Serah Terima &amp; Diambil</button>` : ''}
+                        ${b.status === 'Diambil' ? `<div style="display:flex;flex-direction:column;gap:4px;">
+                          <button class="btn btn-success btn-sm" onclick="handoverReturn('${esc(b.code)}')">✓ Cek Baik &amp; Selesai</button>
+                          <button class="btn btn-warning btn-sm" onclick="reportIssue('${esc(b.code)}')">⚠ Catat Kendala</button>
+                        </div>` : ''}
+                        ${b.status === 'Selesai' ? `<span class="small muted">Stok dibuka kembali</span>` : ''}
+                      </td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function vendorAction(code, type) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+      const note = (document.getElementById('vendorDecisionNote')?.value || '').trim();
+
+      if ((type === 'REVISI' || type === 'TOLAK') && !note) {
+        showToast('Mohon isi catatan / alasan agar penyewa mengerti tindak lanjutnya.');
+        document.getElementById('vendorDecisionNote')?.focus();
+        return;
+      }
+
+      if (type === 'ACC') {
+        const conflicts = findConflictsForBooking(b);
+        if (conflicts.length > 0) {
+          showToast('Tidak dapat ACC: ada bentrok jadwal di spreadsheet!');
+          return;
+        }
+        b.status = 'Terjadwal';
+        b.vendorNote = note || 'Pesanan disetujui! Silakan ambil alat sesuai jadwal & bawa jaminan fisik.';
+        b.syncedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        renderAll();
+        openModal('Pesanan Berhasil Di-ACC di Web!', `
+          <div class="status-box ok" style="margin-top:0;">
+            <strong>✓ ${esc(b.code)} telah disetujui (ACC)!</strong>
+            <div class="small" style="margin-top:4px;">
+              1. Status di halaman <em>Cek Booking</em> penyewa langsung berubah menjadi <strong>Disetujui (ACC) · Terjadwal</strong>.<br>
+              2. Baris data otomatis ditambahkan ke <strong>Spreadsheet Vendor (UF3)</strong> dan tanggal stok dikunci.<br>
+              3. Draf konfirmasi singkat siap dikirim ke WA penyewa.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="closeModal(); state.vendorTab='sheet'; renderVendor();">Lihat Baris di Spreadsheet (UF3) →</button>
+            <button class="btn btn-outline btn-sm" onclick="closeModal(); state.selectedOrderCode='${esc(b.code)}'; navigate('status');">Cek Tampilan Konsumen →</button>
+          </div>
+        `);
+      } else if (type === 'REVISI') {
+        b.status = 'Perlu Revisi';
+        b.vendorNote = note;
+        saveState();
+        renderAll();
+        showToast(`${b.code} ditandai Perlu Revisi.`);
+      } else if (type === 'TOLAK') {
+        b.status = 'Ditolak';
+        b.vendorNote = note;
+        saveState();
+        renderAll();
+        showToast(`${b.code} ditandai Ditolak / Stok Penuh.`);
+      }
+    }
+
+    function handoverPickup(code) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+      openModal('Konfirmasi Serah Terima Alat', `
+        <p class="small">Pastikan unit telah dicek bersama penyewa dan jaminan fisik <strong>${esc(b.renter.guarantee)}</strong> atas nama <strong>${esc(b.renter.name)}</strong> sudah diterima.</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary btn-sm" onclick="confirmPickup('${esc(b.code)}')">✓ Jaminan Diterima &amp; Ubah ke Diambil</button>
+        </div>
+      `);
+    }
+
+    function confirmPickup(code) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+      b.status = 'Diambil';
+      b.guaranteeReceived = true;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`${code}: jaminan diterima, status Diambil.`);
+    }
+
+    function handoverReturn(code) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+      openModal('Konfirmasi Pengembalian Alat', `
+        <p class="small">Apakah semua unit &amp; kelengkapan <strong>${esc(b.code)}</strong> kembali lengkap dalam kondisi baik, dan jaminan fisik <strong>${esc(b.renter.guarantee)}</strong> siap dikembalikan?</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+          <button class="btn btn-success btn-sm" onclick="confirmReturn('${esc(b.code)}')">✓ Kembalikan Jaminan &amp; Selesai</button>
+        </div>
+      `);
+    }
+
+    function confirmReturn(code) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+      b.status = 'Selesai';
+      b.guaranteeReceived = false;
+      b.conditionNote = 'Kembali lengkap & baik.';
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`${code} selesai — stok alat terbuka kembali di katalog!`);
+    }
+
+    function reportIssue(code) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+      openModal('Catat Kendala Pengembalian', `
+        <div class="form-field">
+          <label for="issueNote">Deskripsi kendala (mis. kabel kurang / keterlambatan)</label>
+          <textarea id="issueNote" rows="3" placeholder="Tulis catatan kondisi alat dan tindak lanjut..."></textarea>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+          <button class="btn btn-warning btn-sm" onclick="saveIssue('${esc(b.code)}')">Simpan Catatan Kendala</button>
+        </div>
+      `);
+    }
+
+    function saveIssue(code) {
+      const b = state.bookings.find(x => x.code === code);
+      const note = (document.getElementById('issueNote')?.value || '').trim();
+      if (!b || !note) { showToast('Tulis catatan kendala terlebih dahulu.'); return; }
+      b.conditionNote = note;
+      saveState();
+      closeModal();
+      renderVendor();
+      showToast(`Kendala pada ${code} dicatat di spreadsheet.`);
+    }
+
+    function exportCSV() {
+      const rows = state.bookings.filter(b => ['Terjadwal','Diambil','Selesai'].includes(b.status));
+      const header = ['Kode','Nama','WA','Kota','Kampus','Alamat','Alat','Mulai','Durasi_Hari','Jam_Ambil','Total_Rp','Jaminan','Status','Catatan'];
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [header.join(',')].concat(rows.map(b => [
+        b.code, b.renter.name, b.renter.phone, b.renter.city, b.renter.campus, b.renter.address,
+        b.items.map(i => `${i.name} (${i.qty}x)`).join('; '),
+        b.startDate, b.duration, b.pickupTime, b.total, b.renter.guarantee, b.status, b.conditionNote || b.vendorNote
+      ].map(escCsv).join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'spreadsheet-frz-multimedia-demo.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV Spreadsheet berhasil diunduh.');
+    }
+
+    function renderAll() {
+      renderChrome();
+      if (state.view === 'catalog') renderCatalog();
+      else if (state.view === 'detail') renderDetail();
+      else if (state.view === 'cart') renderCart();
+      else if (state.view === 'invoice') renderInvoice();
+      else if (state.view === 'status') renderStatus();
+      else if (state.view === 'vendor') renderVendor();
+    }
+
+    // Boot
+    applyMode();
+    renderAll();
+  </script>
+</body>
+</html>
